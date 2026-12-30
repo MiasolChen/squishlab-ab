@@ -11,8 +11,11 @@
 <meta property="og:title" content="流心咸鸭蛋 · 你更喜欢哪种声音？">
 <meta property="og:description" content="戴上耳机，亲手捏一捏。切换 A 和 B 比较声音。">
 <meta property="og:image" content="https://miasolchen.github.io/squishlab-ab/cover.jpg">
-<link rel="icon" href="./mark.svg">
-<script defer src="./play-1a396cf72a.js" onerror="document.body.classList.add('failed')"></script>
+<link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2MCI+CiAgPGRlZnM+CiAgICA8cmFkaWFsR3JhZGllbnQgaWQ9ImdlbCIgY3g9Ii4zOCIgY3k9Ii4yMiIgcj0iLjg5Ij4KICAgICAgPHN0b3Agc3RvcC1jb2xvcj0iI2ZmZTQ5YiIvPjxzdG9wIG9mZnNldD0iLjQ3IiBzdG9wLWNvbG9yPSIjZmZiMzRiIi8+PHN0b3Agb2Zmc2V0PSIuODIiIHN0b3AtY29sb3I9IiNmZjgwM2IiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNlYTU5MzAiLz4KICAgIDwvcmFkaWFsR3JhZGllbnQ+CiAgPC9kZWZzPgogIDxwYXRoIGZpbGw9InVybCgjZ2VsKSIgZD0iTTQgMzZjMi02IDctNyAxMC0xNUMxNyAxMiAyMSA1IDMyIDVjMTIgMCAxNCA5IDE5IDE4IDMgNiAxMCA3IDEwIDE2IDAgMTAtOSAxNS0xOCAxNS02IDAtNy0zLTEyLTMtNSAwLTggMy0xNCAzQzYgNTQgMCA0NiA0IDM2WiIvPgogIDxwYXRoIGQ9Ik0xOCAyMmMxLTYgNi0xMyAxMy0xMiIgc3Ryb2tlPSIjZmZmYmRhIiBzdHJva2Utd2lkdGg9IjQuMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBmaWxsPSJub25lIi8+CiAgPGNpcmNsZSBjeD0iMTEuNiIgY3k9IjM0IiByPSIyLjIiIGZpbGw9IiNmZmY0YmQiLz4KICA8ZyBmaWxsPSIjNDYyMDBmIj48ZWxsaXBzZSBjeD0iMjMiIGN5PSIzMCIgcng9IjIuOSIgcnk9IjQuNSIvPjxlbGxpcHNlIGN4PSI0MSIgY3k9IjMwIiByeD0iMi45IiByeT0iNC41Ii8+PC9nPgogIDxwYXRoIGQ9Ik0yOCAzNHE0IDUgOCAwIiBmaWxsPSJub25lIiBzdHJva2U9IiM0NjIwMGYiIHN0cm9rZS13aWR0aD0iMi44IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KICA8cGF0aCBkPSJNMTEgNDVxNCA1IDEyIDJtMjEgMXE3IDAgMTAtNSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZiMDRkIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS13aWR0aD0iMyIvPgo8L3N2Zz4K">
+<link rel="preload" href="./sound-4422a3c7d6a94f79.bin" as="fetch" crossorigin fetchpriority="high">
+<link rel="preload" href="./surface-22822218f6.webp" as="image">
+<link rel="preload" href="./surface-b007df4a24.webp" as="image">
+<script defer src="./play-bc8874ae84.js" onerror="document.documentElement.classList.add('failed')"></script>
 <style>
 :root{color-scheme:dark;--ink:#fff3df;--gold:#f8cd8e;--muted:#d4c0aa;font:16px/1.5 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -40,10 +43,12 @@ canvas{height:auto;transform:rotate(-1.5deg);filter:drop-shadow(4px 13px 15px #0
 canvas:active{cursor:grabbing}
 .poster{position:absolute;inset:0;object-fit:cover;-webkit-mask-image:linear-gradient(90deg,transparent,#000 3%,#000 97%,transparent),linear-gradient(transparent,#000 5%,#000 95%,transparent);-webkit-mask-composite:source-in;mask-composite:intersect;pointer-events:none}
 .ready canvas{opacity:1;pointer-events:auto}
-.ready .poster,.ready .loader,.failed .meter,body:not(.failed) .retry{display:none}
+.ready .poster,.ready .loader,.failed .meter,html:not(.failed) body:not(.failed) .retry{display:none}
 .loader{position:absolute;top:46%;left:50%;transform:translate(-50%,-50%);background:#201813df;color:var(--ink);border:1px solid #ffffff30;padding:11px 20px;border-radius:18px;text-align:center;font-size:.875rem;white-space:nowrap;box-shadow:0 6px 28px #09060544;backdrop-filter:blur(10px)}
 .meter{height:3px;margin:9px 0 4px;border-radius:2px;overflow:hidden;background:#ffffff40}
 #progress{display:block;width:0;height:100%;background:var(--gold);transition:width .2s}
+#retry-sound[hidden]{display:none}
+#retry-sound{color:var(--gold);font-size:.875rem;margin:0 auto;text-decoration:underline}
 .retry{display:block;color:var(--gold);margin-top:6px}
 .hint{justify-content:center;gap:7px;color:var(--gold);font-size:.9375rem}
 .hint svg{width:19px;height:20px}
@@ -87,7 +92,7 @@ h1{font-size:clamp(1.4rem,6.3vw,1.82rem);font-weight:600;line-height:1.35;margin
 </head>
 <body>
 <header>
- <div class="brand"><img src="./mark.svg" alt=""><img src="./wordmark.svg" alt="SquishLab"></div>
+ <div class="brand"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2MCI+CiAgPGRlZnM+CiAgICA8cmFkaWFsR3JhZGllbnQgaWQ9ImdlbCIgY3g9Ii4zOCIgY3k9Ii4yMiIgcj0iLjg5Ij4KICAgICAgPHN0b3Agc3RvcC1jb2xvcj0iI2ZmZTQ5YiIvPjxzdG9wIG9mZnNldD0iLjQ3IiBzdG9wLWNvbG9yPSIjZmZiMzRiIi8+PHN0b3Agb2Zmc2V0PSIuODIiIHN0b3AtY29sb3I9IiNmZjgwM2IiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNlYTU5MzAiLz4KICAgIDwvcmFkaWFsR3JhZGllbnQ+CiAgPC9kZWZzPgogIDxwYXRoIGZpbGw9InVybCgjZ2VsKSIgZD0iTTQgMzZjMi02IDctNyAxMC0xNUMxNyAxMiAyMSA1IDMyIDVjMTIgMCAxNCA5IDE5IDE4IDMgNiAxMCA3IDEwIDE2IDAgMTAtOSAxNS0xOCAxNS02IDAtNy0zLTEyLTMtNSAwLTggMy0xNCAzQzYgNTQgMCA0NiA0IDM2WiIvPgogIDxwYXRoIGQ9Ik0xOCAyMmMxLTYgNi0xMyAxMy0xMiIgc3Ryb2tlPSIjZmZmYmRhIiBzdHJva2Utd2lkdGg9IjQuMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBmaWxsPSJub25lIi8+CiAgPGNpcmNsZSBjeD0iMTEuNiIgY3k9IjM0IiByPSIyLjIiIGZpbGw9IiNmZmY0YmQiLz4KICA8ZyBmaWxsPSIjNDYyMDBmIj48ZWxsaXBzZSBjeD0iMjMiIGN5PSIzMCIgcng9IjIuOSIgcnk9IjQuNSIvPjxlbGxpcHNlIGN4PSI0MSIgY3k9IjMwIiByeD0iMi45IiByeT0iNC41Ii8+PC9nPgogIDxwYXRoIGQ9Ik0yOCAzNHE0IDUgOCAwIiBmaWxsPSJub25lIiBzdHJva2U9IiM0NjIwMGYiIHN0cm9rZS13aWR0aD0iMi44IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KICA8cGF0aCBkPSJNMTEgNDVxNCA1IDEyIDJtMjEgMXE3IDAgMTAtNSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZiMDRkIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS13aWR0aD0iMyIvPgo8L3N2Zz4K" alt=""><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyMTEgNDUiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZjFkYiIgc3Ryb2tlLXdpZHRoPSI3LjMiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+CiAgPHBhdGggZD0iTTIzIDlDMTggNSA3IDUgNiAxMmMtLjYgOCAxOSA1IDE4IDE0LS42IDgtMTQgOS0xOSAzIi8+CiAgPHBhdGggZD0iTTQ3IDE1djI1bTAtMTdhOC41IDkuMyAwIDEgMCAwIC4yTTU3LjUgMTQuNXYxMHEwIDggNy4yIDggOC44IDAgOC44LTEwdi04IDE4TTg0IDE1djE3LjVNODQgNXYuMiIvPgogIDxwYXRoIGQ9Ik0xMDcgMTZjLTUtMy45LTE0LTIuNC0xMy44IDIuNC4yIDUuNiAxNS41IDMuMyAxNC41IDkuOS0uNyA0LjktMTAgNS44LTE1LjYgMk0xMTcgNXYyNy04cTAtMTAgOS0xMCA3IDAgNyA4djEwTTE0NCA3djI1aDE1Ii8+CiAgPHBhdGggZD0iTTE4MSAxNXYxN20wLTlhOC41IDkuMyAwIDEgMCAwIC4yTTE5MS40IDV2MjdtMC05YTguMSA5LjMgMCAxIDEgMCAuMiIvPgo8L3N2Zz4K" alt="SquishLab"></div>
  <div class="guide"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 15v-3a9 9 0 0 1 18 0v3M7 13v7H5a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2ZM17 13v7h2a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2Z"/></svg>建议戴上耳机
  <button id="sound" aria-label="静音" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3Z"/><path id="waves" d="M16 9q3 3 0 6m3-9q6 6 0 12"/></svg></button></div>
 </header>
@@ -109,6 +114,7 @@ h1{font-size:clamp(1.4rem,6.3vw,1.82rem);font-weight:600;line-height:1.35;margin
    <button id="reset" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11a9 9 0 1 1 2 7M3 5v6h6"/></svg>换一袋</button>
    <button id="unwrap" aria-pressed="false" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3l2 1 2-1 2 1 2-1 2 1 2-1 2 1 2-1v18l-2-1-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z M4 8h16M9 14c1-4 5-4 6 0s-7 4-6 0Z"/></svg><span>拆袋捏</span></button>
   </div>
+  <button id="retry-sound" hidden>部分声音未加载，点此重试</button>
   <p class="prompt">切换声音继续捏，换一袋重听首爆</p>
  </section>
 </main>
