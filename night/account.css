@@ -1,0 +1,16 @@
+.my-account { border:1px solid var(--edge); border-radius:24px; color:var(--cream); padding:0 17px; font-size:15px }
+.my-account svg { width:18px }
+.account-body { overflow:auto; padding:0 2px; text-align:center; color:var(--sub); font-size:14px }
+.account p { line-height:1.65; overflow-wrap:anywhere; text-align:left }
+.account label { display:block; margin:14px 0; text-align:left; color:var(--cream); font-size:15px }
+.account input {
+  display:block; margin-top:7px; width:100%; padding:13px 14px; border:1px solid var(--edge);
+  color:var(--cream); font:inherit; font-size:16px; background:#100e0c99; border-radius:13px; user-select:text;
+}
+.account .primary { width:100%; min-height:50px; margin:8px 0; font-size:16px; font-weight:600 }
+.account [role=alert] { color:#ffbb95; text-align:center }
+.account a { text-decoration:none; color:var(--warm) }
+.try-free { display:block; border-top:1px solid var(--edge); margin:12px 0 0; padding:15px 0 6px }
+.owned a { display:flex; align-items:center; justify-content:space-between; min-height:60px;
+  border:1px solid var(--edge); padding:10px 16px; font-size:16px; margin:16px 0; border-radius:17px; color:var(--cream) }
+.owned small { color:var(--warm); white-space:nowrap }
