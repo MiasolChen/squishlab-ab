@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#191511">
+  <meta name="robots" content="noindex,nofollow,noarchive">
+  <meta name="referrer" content="no-referrer">
+  <title>流心咸鸭蛋 · 盲听 A / B</title>
+  <meta name="description" content="同一颗流心咸鸭蛋，两段 16 秒的声音。戴上耳机，听听你更喜欢哪一段。">
+  <meta property="og:title" content="流心咸鸭蛋 · 你更喜欢哪种声音？">
+  <meta property="og:description" content="戴上耳机，点 A 或 B 试听。每段 16 秒。">
+  <meta property="og:image" content="https://miasolchen.github.io/squishlab-ab/cover.jpg">
+  <link rel="icon" href="./mark.svg">
+  <link rel="preload" as="image" href="./cover.jpg">
+  <style>
+    :root {
+      color-scheme:dark; --ink:#fff3df; --gold:#f8cd8e; --muted:#cfbda8;
+      font:16px/1.5 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+    }
+    * {box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+    body {
+      margin:0; min-height:100vh; min-height:100svh; color:var(--ink);
+      background:radial-gradient(ellipse at 24% 18%,#382a20,transparent 60%),linear-gradient(155deg,#201a15,#100e0d 85%);
+      display:flex; flex-direction:column;
+      padding:max(env(safe-area-inset-top),2.8svh) env(safe-area-inset-right) max(env(safe-area-inset-bottom),3svh) env(safe-area-inset-left);
+    }
+    header,.brand,.guide,.timer,button,.kicker,.choices {display:flex;align-items:center}
+    header {width:min(89%,1100px); margin:0 auto; justify-content:space-between}
+    .brand {gap:7px}
+    .brand img:first-child {width:32px}
+    .brand img:last-child {width:101px;margin-top:4px}
+    .guide {gap:7px;color:var(--muted);font-size:.875rem}
+    svg {flex:none;width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+    main {flex:1; display:flex; align-items:center;justify-content:center; flex-direction:column;gap:clamp(8px,2svh,22px);padding:14px 0}
+    .stage {position:relative; width:min(100%,max(280px,100svh - 360px),490px);aspect-ratio:1;isolation:isolate}
+    .stage::before {
+      content:"";position:absolute;inset:-7% 0;z-index:-1;
+      background:radial-gradient(ellipse,#9b6945a8 20%,#a66e4444 53%,transparent 71%);
+    }
+    video,.poster {position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
+      -webkit-mask-image:linear-gradient(90deg,transparent,#000 3%,#000 97%,transparent),linear-gradient(transparent,#000 5%,#000 95%,transparent);
+      -webkit-mask-composite:source-in;mask-composite:intersect;
+    }
+    video {pointer-events:none; opacity:0}
+    video.active {opacity:1}
+    button,input {cursor:pointer;touch-action:manipulation}
+    button {font:inherit;justify-content:center;gap:8px;color:inherit;border:0;background:none;padding:0;min-height:44px;transition:transform .16s,background .16s,color .16s}
+    button:focus-visible,input:focus-visible {outline:3px solid #fff;outline-offset:3px}
+    button:active {transform:scale(.97)}
+    #play {position:absolute;inset:0;width:100%;border-radius:18px}
+    .disc {
+      display:grid;place-items:center;width:64px;height:64px;border-radius:50%;
+      background:#2c2016b8;backdrop-filter:blur(6px);border:1px solid #fff5e082;
+      box-shadow:0 5px 22px #29190444;transition:opacity .15s;
+    }
+    .disc svg {width:28px;height:28px;fill:var(--ink);stroke:none;margin-left:4px}
+    .playing .disc {opacity:0}
+    .playing #play:focus-visible .disc {opacity:1}
+    .playing .disc svg {display:none}
+    .playing .disc::before {content:"";width:7px;height:21px;border-inline:5px solid var(--ink);box-sizing:content-box}
+    .loading .disc {opacity:1}
+    .loading .disc svg {display:none}
+    .loading .disc::before {content:"";width:22px;height:22px;border-radius:50%;border:3px solid #ffffff54;border-top-color:white;animation:spin .8s linear infinite}
+    @keyframes spin {to {transform:rotate(1turn)}}
+    .panel {width:min(88%,410px);text-align:center}
+    .kicker {justify-content:center;color:var(--gold);font-size:.875rem;letter-spacing:.13em;gap:12px}
+    .kicker svg {width:45px;height:20px;stroke-width:2}
+    .kicker svg:last-child {transform:scaleX(-1)}
+    h1 {font-size:clamp(1.4rem,6.3vw,1.82rem);font-weight:600;line-height:1.35;margin:8px 0 0;letter-spacing:.04em}
+    .timer {gap:10px;color:var(--muted);font-size:.82rem;font-variant-numeric:tabular-nums;margin:12px 0 14px}
+    #replay {gap:4px;font-size:.875rem;color:var(--ink);padding:0 2px 0 6px}
+    #replay svg {width:18px}
+    #seek {--done:0%;margin:0;min-width:0;height:44px;flex:1;appearance:none;background:linear-gradient(90deg,var(--gold) var(--done),#ffffff30 var(--done)) center/100% 4px no-repeat;touch-action:pan-y}
+    #seek::-webkit-slider-thumb {appearance:none;height:14px;width:14px;border-radius:50%;background:var(--gold)}
+    #seek::-moz-range-thumb {height:14px;width:14px;border:none;border-radius:50%;background:var(--gold)}
+    .choices {gap:14px}
+    .choices button {flex:1;min-height:58px;border:1px solid #eac79661;border-radius:100px;background:#f8d7ab0c;font-size:1.125rem;font-weight:550;letter-spacing:.04em}
+    .choices svg {width:18px;height:18px;fill:currentColor;stroke:none}
+    .choices [aria-pressed=true] {background:var(--gold);color:#291b10;border-color:var(--gold)}
+    .choices .bars {display:none;align-items:center;justify-content:space-between;width:18px;height:19px}
+    .playing [aria-pressed=true] .bars {display:flex}
+    .playing [aria-pressed=true] svg {display:none}
+    .bars span {background:currentColor;border-radius:2px;height:90%;width:3px;animation:sound .42s ease-in-out infinite alternate}
+    .bars span:nth-child(2){animation-delay:-.3s;height:68%}
+    .bars span:nth-child(3){animation-delay:-.1s}
+    .bars span:nth-child(4){animation-delay:-.22s;height:75%}
+    @keyframes sound {from{transform:scaleY(.28)}to{transform:scaleY(1)}}
+    #status {font-size:.875rem;line-height:1.6;color:var(--muted);margin:17px 0 0;min-height:1.6em;text-wrap:balance}
+    @media(hover:hover){.choices button:not([aria-pressed=true]):hover {background:#fff1d824} #replay:hover {color:var(--gold)}}
+    @media(max-height:700px) {main{gap:6px;padding:7px 0}.timer{margin:5px 0 9px}#status{margin-top:11px}.choices button{min-height:50px}}
+    @media(min-width:850px) and (min-height:550px), (orientation:landscape) and (min-width:560px) {
+      header {width:min(89%,1090px)}
+      main {flex-direction:row;gap:clamp(30px,6vw,92px);width:min(94%,1160px);margin:auto}
+      .stage {width:min(49vw,73svh,600px)}
+      .panel {width:min(37vw,406px)}
+      .kicker {font-size:1rem}
+      h1 {font-size:clamp(1.55rem,2.68vw,2.1rem);margin-top:12px}
+      .timer {margin:22px 0}
+    }
+    @media(orientation:landscape) and (max-height:549px) {
+      main{gap:4vw;padding:4px 0}.stage{width:min(75svh,43vw)} .panel{width:min(44vw,360px)}
+      .kicker{font-size:.81rem} h1{font-size:1.3rem;margin-top:4px}
+      .timer{gap:6px;margin:4px 0 8px}.choices{gap:10px}.choices button{font-size:1rem;min-height:46px}
+      #status{font-size:.8125rem;margin-top:10px}
+      .brand img:first-child{width:24px}.brand img:last-child{width:82px}
+    }
+    @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+  </style>
+</head>
+<body>
+<header>
+  <div class="brand"><img src="./mark.svg" alt=""><img src="./wordmark.svg" alt="SquishLab"></div>
+  <span class="guide"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 15v-3a9 9 0 0 1 18 0v3M7 13v7H5a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2ZM17 13v7h2a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2Z"/></svg>建议戴上耳机</span>
+</header>
+<main>
+  <div class="stage">
+    <img class="poster" src="./cover.jpg" alt="隔着透明袋捏开一颗流心咸鸭蛋">
+    <video playsinline webkit-playsinline preload="metadata" src="./A.mp4" poster="./cover.jpg" aria-label="试听 A"></video>
+    <video playsinline webkit-playsinline preload="metadata" src="./B.mp4" poster="./cover.jpg" aria-label="试听 B"></video>
+    <button id="play" aria-label="播放"><span class="disc"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4Q4 1.5 6.5 3L21 11Q22.5 12 21 13L6.5 21Q4 22.5 4 20Z"/></svg></span></button>
+  </div>
+  <section class="panel">
+    <div class="kicker"><svg viewBox="0 0 48 20" aria-hidden="true"><path d="M1 10h7m5-2v4m5-8v12m5-14v16m5-12v8m5-6v4m5-2h9"/></svg>流心咸鸭蛋<svg viewBox="0 0 48 20" aria-hidden="true"><path d="M1 10h7m5-2v4m5-8v12m5-14v16m5-12v8m5-6v4m5-2h9"/></svg></div>
+    <h1>你更喜欢哪种声音？</h1>
+    <div class="timer">
+      <span id="clock">0:00</span>
+      <input type="range" id="seek" aria-label="播放进度" min="0" max="16" value="0" step="0.01">
+      <span>0:16</span>
+      <button id="replay"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11a9 9 0 1 1 2 7M3 5v6h6"/></svg>重播</button>
+    </div>
+    <div class="choices" role="group" aria-label="切换试听">
+      <button data-choice="A" aria-pressed="false">试听 A</button>
+      <button data-choice="B" aria-pressed="false">试听 B</button>
+    </div>
+    <p id="status" role="status">点 A 或 B 试听，播放中可随时切换</p>
+    <noscript>请开启 JavaScript 或直接播放 <a href="A.mp4">A</a>、<a href="B.mp4">B</a>。</noscript>
+  </section>
+</main>
+<script>
+  const clips = [...document.querySelectorAll('video')]
+  const choices = [...document.querySelectorAll('[data-choice]')]
+  const byId = id => document.getElementById(id)
+  const play = byId('play'), seek = byId('seek'), statusLine = byId('status')
+  let current = null, pending = 0, raf = 0
+  const message = '播放中点另一段，可从同一位置继续听'
+  function syncTime() {
+    const t = current?.currentTime || 0
+    seek.value = t
+    seek.style.setProperty('--done', t / 16 * 100 + '%')
+    byId('clock').textContent = '0:' + String(Math.floor(t)).padStart(2,'0')
+    cancelAnimationFrame(raf)
+    if (current && !current.paused && !current.ended) raf = requestAnimationFrame(syncTime)
+  }
+  function state(loading=false) {
+    const playing = current && !current.paused && !current.ended
+    document.body.classList.toggle('playing', !!playing)
+    document.body.classList.toggle('loading', loading)
+    play.setAttribute('aria-label', playing ? '暂停' : '播放')
+    syncTime()
+  }
+  function select(video) {
+    current = video
+    clips.forEach((item,i) => {
+      item.classList.toggle('active', item === current)
+      choices[i].setAttribute('aria-pressed', item === current ? 'true':'false')
+    })
+  }
+  function failed() {
+    state()
+    statusLine.textContent = '未能播放，请检查网络后再点一次试听'
+  }
+  function start(video, restart=false) {
+    const turn = ++pending
+    const t = restart || !current || current.ended || current.currentTime >= 15.95 ? 0 : current.currentTime
+    if (current && current !== video) current.pause()
+    select(video)
+    if (video.error) video.load()
+    video.currentTime = t
+    statusLine.textContent = message
+    video.play().catch(() => {if(turn === pending) failed()})
+    state(video.readyState < 3)
+  }
+  function toggle(video=current || clips[0]) {
+    if(video === current && !video.paused && !video.ended) {
+      ++pending
+      video.pause()
+    } else start(video)
+  }
+  clips.forEach((video,i) => {
+    choices[i].insertAdjacentHTML('afterbegin','<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 3Q3 1 5 2L17 9Q18 10 17 11L5 18Q3 19 3 17Z"/></svg><span class="bars" aria-hidden="true"><span></span><span></span><span></span><span></span></span>')
+    choices[i].onclick = () => toggle(video)
+    video.onplaying = () => {if(current === video) state()}
+    video.onwaiting = () => {if(current === video && !video.paused) state(true)}
+    video.onpause = () => {if(current === video) state()}
+    video.onended = () => {
+      if (current !== video) return
+      statusLine.textContent = '可以重听，或点另一段从头播放'
+      state()
+    }
+    video.onerror = () => {if(current === video) failed()}
+  })
+  play.onclick = () => toggle()
+  byId('replay').onclick = () => start(current || clips[0],true)
+  seek.oninput = () => {
+    if(!current) select(clips[0])
+    current.currentTime = +seek.value
+    syncTime()
+  }
+  document.addEventListener('visibilitychange', () => {if(document.hidden) current?.pause()})
+</script>
+</body>
+</html>
