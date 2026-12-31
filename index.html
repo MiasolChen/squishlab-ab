@@ -5,7 +5,7 @@
 <meta name="theme-color" content="#14110f">
 <script>
 if (/^https?:$/.test(location.protocol) && !new URLSearchParams(location.hash.slice(1)).has('mix')) {
-  const resources={"egg":[["fetch","sound-38b31d854a8bebaa.bin"],["script","assets/player-dc5ec0f9d09f1cc1.js"],["script","src/toys/egg/engine-22f4348db11c4662.js"],["image","assets/46e55a545467480c.webp"],["image","assets/360c12a96b4834c7.webp"]],"mandarin":[["fetch","sound-2ecb4a60d0e1497b.bin"],["script","assets/player-3d2b3cc50500619f.js"],["script","src/toys/mandarin/engine-5d00a3005148be0e.js"],["image","assets/46e55a545467480c.webp"],["image","assets/fd3167288040ceb6.webp"]],"sweet-potato":[["fetch","sound-0d8c0abd8885cb07.bin"],["script","assets/player-3014f3ebac9a8a62.js"],["script","src/toys/sweet-potato/engine-811bdcc4012a0a09.js"],["image","assets/46e55a545467480c.webp"],["image","assets/0387435315380102.webp"]],"kiwi":[["fetch","sound-5421784c5c8f40d1.bin"],["script","assets/player-afd4c6d1c89f7281.js"],["script","src/toys/kiwi/engine-cdc4be60513016b2.js"],["image","assets/46e55a545467480c.webp"],["image","assets/7f89ac9f04f49922.webp"],["image","assets/319591a919316790.webp"]]}
+  const resources={"egg":[["fetch","sound-38b31d854a8bebaa.bin"],["script","assets/player-dc5ec0f9d09f1cc1.js"],["script","src/toys/egg/engine-22f4348db11c4662.js"],["image","assets/46e55a545467480c.webp"],["image","assets/360c12a96b4834c7.webp"]],"mandarin":[["fetch","sound-2ecb4a60d0e1497b.bin"],["script","assets/player-3d2b3cc50500619f.js"],["script","src/toys/mandarin/engine-5d00a3005148be0e.js"],["image","assets/46e55a545467480c.webp"],["image","assets/fd3167288040ceb6.webp"]],"sweet-potato":[["fetch","sound-0d8c0abd8885cb07.bin"],["script","assets/player-3014f3ebac9a8a62.js"],["script","src/toys/sweet-potato/engine-811bdcc4012a0a09.js"],["image","assets/46e55a545467480c.webp"],["image","assets/0387435315380102.webp"]],"kiwi":[["fetch","sound-5421784c5c8f40d1.bin"],["script","assets/player-afd4c6d1c89f7281.js"],["script","src/toys/kiwi/engine-cdc4be60513016b2.js"],["image","assets/46e55a545467480c.webp"],["image","assets/7f89ac9f04f49922.webp"],["image","assets/319591a919316790.webp"]],"basque":[["fetch","sound-3de58645734496e3.bin"],["script","assets/player-c54562350063dc1c.js"],["script","src/toys/basque/engine-5e3ef3d786213c97.js"]]}
   const id=new URLSearchParams(location.search).get('toy')
   for(const [type,url] of (Object.hasOwn(resources,id)?resources[id]:[])){
     const link=document.createElement('link')
@@ -19,13 +19,24 @@ if (/^https?:$/.test(location.protocol) && !new URLSearchParams(location.hash.sl
 </script>
 <title>捏捏馆 · SquishLab</title>
 <link rel="icon" href="assets/mark.svg">
-<link rel="stylesheet" href="night/night.css?v=gallery-6">
+<link id="theme" rel="stylesheet" href="night/night.css?v=gallery-6">
 <link rel="stylesheet" href="night/home.css?v=gallery-6">
 <link rel="stylesheet" href="night/account.css?v=gallery-6">
 <body data-home>
 <noscript>请开启 JavaScript 体验 SquishLab。</noscript>
 <button id="startup" hidden onclick="location.reload()">页面未能加载，点击重试</button>
-<script src="assets/boot-4a25f9ba7f8c73ab.js?v=gallery-6" onerror="document.getElementById('startup').hidden=false"></script>
-<script>window.bootLab?.('night/night.js')</script>
+<script>
+// Basque uses pressure input and a separate render budget. Preserve the four existing players.
+{
+  const entry = document.createElement('script')
+  const cake = new URLSearchParams(location.search).get('toy') === 'basque' &&
+    !new URLSearchParams(location.hash.slice(1)).has('mix')
+  const shelf = 'assets/boot-32cc7f40b2954f61.js?v=basque-cf266b8'
+  if (cake) document.getElementById('theme').href = 'night/basque-2edb24d36c6176d9.css'
+  entry.src = cake ? 'assets/boot-3a77e8663d316f6c.js?v=gold-1' : shelf
+  entry.onerror = () => { document.getElementById('startup').hidden = false }
+  document.body.append(entry)
+}
+</script>
 </body>
 </html>

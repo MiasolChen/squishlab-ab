@@ -246,5 +246,61 @@ const catalogue = [
       ]
     },
     "mixPreset": {}
+  },
+  {
+    "id": "basque",
+    "name": "流心巴斯克",
+    "number": "05",
+    "productId": null,
+    "entitlementId": null,
+    "standard": true,
+    "free": true,
+    "status": "released",
+    "playable": true,
+    "packaging": "plate",
+    "categoryId": "soft",
+    "seriesId": "food",
+    "seriesName": "食物系列",
+    "feelId": "molten",
+    "feelName": "流心",
+    "cover": "assets/basque-cover.webp",
+    "texture": "软心",
+    "feel": "厚边芝士 · 绵软流心",
+    "guide": [
+      [
+        "touch",
+        "轻点软心",
+        "轻点前端看回弹，连按同一处让芝士慢慢挤出来。拖开焦皮会更快塌下去。"
+      ],
+      [
+        "drag",
+        "转动视角",
+        "在盘沿或空白处左右滑动旋转，上下滑动调整俯视角度。"
+      ],
+      [
+        "stretch",
+        "双指夹捏",
+        "从两侧向内挤，反复揉碎厚边，把整块蛋糕揉成芝士泥。"
+      ],
+      [
+        "drag",
+        "自由推揉",
+        "沿盘边挤压，撤盘让芝士泥慢慢摊开。双指拉出厚带，折回来揉，也可以拉远扯开。"
+      ]
+    ],
+    "assets": {
+      "player": "basque",
+      "embedded": [],
+      "scripts": [
+        "src/toys/basque/engine-fed8f60910e4ed91.js"
+      ],
+      "loading": "正在准备巴斯克和陶盘…",
+      "pack": "assets/player-c54562350063dc1c.js",
+      "webScripts": [
+        "src/toys/basque/engine-5e3ef3d786213c97.js"
+      ],
+      "webImages": []
+    },
+    "mixPreset": {}
   }
 ]
