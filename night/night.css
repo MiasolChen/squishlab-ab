@@ -212,3 +212,9 @@ body:is([data-style=kiwi],[data-style=egg]) :is(.bar button,footer button,.back-
 /* Keep keyboard focus on the stage while the drawing area expands. */
 body[data-style=egg] .stage:has(canvas:focus-visible) { outline:2px solid var(--warm); outline-offset:-2px }
 body[data-style=egg] .stage:has(canvas:focus-visible) canvas { outline:none }
+
+body[data-style=basque] canvas { position:fixed; inset:0; width:100vw; height:100dvh; transform:none }
+body[data-style=basque] :is(.bar,.title,.hint,nav) { z-index:1; pointer-events:none }
+body[data-style=basque] :is(.bar button,footer button,.back-home) { pointer-events:auto }
+body[data-style=basque] #unwrap::before { display:none }
+body[data-style=basque] #unwrap svg { display:block }

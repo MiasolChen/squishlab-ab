@@ -10,7 +10,8 @@ const SquishLab = (() => {
     })
     const showMode = bare => {
       unwrap.setAttribute('aria-pressed', String(bare))
-      unwrap.innerHTML = bare ? icon('wrap') + '装回袋' : icon('openBag') + '拆袋捏'
+      unwrap.innerHTML = item.packaging === 'plate' ? icon('plate') + (bare ? '装回盘' : '撤盘捏')
+        : bare ? icon('wrap') + '装回袋' : icon('openBag') + '拆袋捏'
     }
     function fail(message) {
       lifetime.abort()
@@ -24,7 +25,7 @@ const SquishLab = (() => {
     }
     byId('retry').onclick = () => location.reload()
     window.addEventListener('pagehide', e => { if (!e.persisted) lifetime.abort() })
-    canvas.addEventListener('webglcontextlost', () => fail('画面已中断，请重新加载这袋捏捏。'))
+    canvas.addEventListener('webglcontextlost', () => fail('画面已中断，请重新加载捏捏。'))
 
     LabPlayer.load({
       item, canvas, initialMute, signal:lifetime.signal,

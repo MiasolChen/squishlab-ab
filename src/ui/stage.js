@@ -2,6 +2,7 @@ window.LabUI = (() => {
   const icons = {
     sound: '<path d="M3 9h4l5-5v16l-5-5H3Z"/><path id="waves" d="M16 9q3 3 0 6m3-9q6 6 0 12"/>',
     reset: '<path d="M4 10a8.2 8.2 0 1 1 1 7M4 4v6h6"/>',
+    plate: '<ellipse cx="12" cy="11" rx="10" ry="5"/><path d="M2 11q1 8 10 8t10-8M7 11q5 4 10 0"/>',
     openBag: '<path d="M4 9v12h16V9M3 9h4m3 0h4m3 0h4M4 5l16-3M8 14q4 5 8 0"/>',
     wrap: '<path d="M4 9v12h16V9M3 9h4m10 0h4M12 2v12m-4-4 4 4 4-4M8 18h8"/>',
     help: '<circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 5 2.2c-1.2 1-2 1.1-2 2.6M12 17v.1"/>',
@@ -24,6 +25,7 @@ window.LabUI = (() => {
   }
 
   function mountStage({current, onGuide, showHome}) {
+    const plate = current.packaging === 'plate'
     document.title = `${current.name} · SquishLab`
     document.body.dataset.style = current.id
     document.body.insertAdjacentHTML('afterbegin', `
@@ -39,7 +41,7 @@ window.LabUI = (() => {
       <main>
         <div class="title"><h1>${current.name}</h1></div>
         <div class="stage">
-          <canvas tabindex="0" aria-label="按住捏爆${current.name}，也可按住空格键" aria-describedby="tip"></canvas>
+          <canvas tabindex="0" aria-label="按住揉捏${current.name}，也可按住空格键" aria-describedby="tip"></canvas>
           <div id="loading" role="status">
             <img src="assets/mark.svg" alt="" width="70" height="66">
             <p id="phase">加载中…</p>
@@ -54,8 +56,8 @@ window.LabUI = (() => {
           <div class="hint">${icon('touch')}<span id="tip" aria-live="polite"></span></div>
           ${current.assets?.pack ? '<button id="retry-sound" hidden>重试加载音效</button>' : ''}
           <nav aria-label="捏捏操作">
-            <button id="unwrap" disabled aria-pressed="false">${icon('openBag')}拆袋捏</button>
-            <button id="reset" disabled>${icon('reset')}换一袋</button>
+            <button id="unwrap" disabled aria-pressed="false">${plate ? icon('plate')+'撤盘捏' : icon('openBag')+'拆袋捏'}</button>
+            <button id="reset" disabled>${icon('reset')}${plate?'换一块':'换一袋'}</button>
           </nav>
         </footer>
       </main>
@@ -65,7 +67,8 @@ window.LabUI = (() => {
           <button class="round" id="close-guide" aria-label="关闭玩法说明">${icon('close')}</button>
         </div>
         <div class="instructions">
-          <div id="bag-guide">${icon('openBag')}<div><strong>拆装袋</strong><p>拆装保留进度，换袋重玩。</p></div></div>
+          <div id="bag-guide">${plate ? icon('plate')+'<div><strong>撤盘与装盘</strong><p>切换保留形变，换一块重玩。</p>' :
+            icon('openBag')+'<div><strong>拆装袋</strong><p>拆装保留进度，换袋重玩。</p>'}</div></div>
           <ol>${instructions(current)}</ol>
         </div>
       </dialog>

@@ -4,9 +4,10 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#14110f">
 <script>
-if (/^https?:$/.test(location.protocol) && new URLSearchParams(location.search).get('toy') === 'egg' &&
-    !new URLSearchParams(location.hash.slice(1)).has('mix')) {
-  for (const [type,url] of [["fetch", "sound-07687a1ebd14f50e.bin"], ["script", "assets/player-1c268e45dc09005c.js"], ["image", "assets/46e55a545467480c.webp"], ["image", "assets/360c12a96b4834c7.webp"]]) {
+if (/^https?:$/.test(location.protocol) && !new URLSearchParams(location.hash.slice(1)).has('mix')) {
+  const resources={"egg":[["fetch","sound-38b31d854a8bebaa.bin"],["script","assets/player-7893ebd00315509e.js"],["script","src/toys/egg/engine-463cbc7236a9ad76.js"],["image","assets/46e55a545467480c.webp"],["image","assets/360c12a96b4834c7.webp"]],"mandarin":[["fetch","sound-2ecb4a60d0e1497b.bin"],["script","assets/player-43205f90b5c220e9.js"],["script","src/toys/mandarin/engine-132c517b94b19007.js"],["image","assets/46e55a545467480c.webp"],["image","assets/fd3167288040ceb6.webp"]],"sweet-potato":[["fetch","sound-31c547856254d2db.bin"],["script","assets/player-9a009ba5006a57e2.js"],["script","src/toys/sweet-potato/engine-ba5ba839891f988f.js"],["image","assets/46e55a545467480c.webp"],["image","assets/0387435315380102.webp"]],"kiwi":[["fetch","sound-5421784c5c8f40d1.bin"],["script","assets/player-c9ac2526f3123326.js"],["script","src/toys/kiwi/engine-ea7f0d2905b133bc.js"],["image","assets/46e55a545467480c.webp"],["image","assets/7f89ac9f04f49922.webp"],["image","assets/319591a919316790.webp"]]}
+  const id=new URLSearchParams(location.search).get('toy')
+  for(const [type,url] of (Object.hasOwn(resources,id)?resources[id]:[])){
     const link=document.createElement('link')
     link.rel='preload'
     link.as=type
@@ -18,13 +19,13 @@ if (/^https?:$/.test(location.protocol) && new URLSearchParams(location.search).
 </script>
 <title>捏捏馆 · SquishLab</title>
 <link rel="icon" href="assets/mark.svg">
-<link rel="stylesheet" href="night/night.css?v=gallery-4">
-<link rel="stylesheet" href="night/home.css?v=gallery-4">
-<link rel="stylesheet" href="night/account.css?v=gallery-4">
+<link rel="stylesheet" href="night/night.css?v=gallery-6">
+<link rel="stylesheet" href="night/home.css?v=gallery-6">
+<link rel="stylesheet" href="night/account.css?v=gallery-6">
 <body data-home>
 <noscript>请开启 JavaScript 体验 SquishLab。</noscript>
 <button id="startup" hidden onclick="location.reload()">页面未能加载，点击重试</button>
-<script src="src/app/boot.js?v=gallery-4" onerror="document.getElementById('startup').hidden=false"></script>
+<script src="assets/boot-85a50a2c4b21c50d.js?v=gallery-6" onerror="document.getElementById('startup').hidden=false"></script>
 <script>window.bootLab?.('night/night.js')</script>
 </body>
 </html>

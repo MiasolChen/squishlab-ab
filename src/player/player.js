@@ -7,6 +7,36 @@ const LabPlayer = (() => {
   const source = typeof document !== 'undefined' && document.currentScript?.src
   const revision = source ? new URL(source).search : ''
 
+  // Some WebViews only grant activation on release. Never block a gesture
+  // on a pending resume promise, or replay the contact on retry.
+  function resumeAudio(context) {
+    if (!context || context.state === 'closed' || context.state === 'running') return
+    try {
+      return Promise.resolve(context.resume()).then(
+        () => context.state === 'running', () => false)
+    } catch { return false }
+  }
+
+  // Only adjust the backing store. Keep CSS geometry, hit tests and
+  // simulation clocks independent of frame pressure.
+  function renderBudget(enabled = navigator.maxTouchPoints > 0 && devicePixelRatio >= 2) {
+    const scales = [1, .8, .64]
+    let level = 0, slow = 0, fast = 0
+    return {
+      get scale() { return scales[level] },
+      sample(ms) {
+        if (!enabled || ms < 4 || ms > 750) return false
+        slow = ms > 25 ? slow + 1 : Math.max(0, slow - 2)
+        fast = ms < 19 ? fast + 1 : Math.max(0, fast - 8)
+        if (slow >= 8 && level < scales.length - 1) level++
+        else if (fast >= 90 && level > 0) level--
+        else return false
+        slow = fast = 0
+        return true
+      }
+    }
+  }
+
   function register(id, create) {
     if (factories.has(id)) throw new Error('播放器重复注册 ' + id)
     factories.set(id, create)
@@ -76,6 +106,21 @@ const LabPlayer = (() => {
       toy.dispose()
     }
 
+    let quiet = initialMute
+    const retryAudio = () => {
+      if (!quiet && !document.hidden) toy.resumeAudio?.()
+    }
+    function setMuted(value) {
+      quiet = value
+      toy.setMuted(value)
+      if (!value) retryAudio()
+    }
+    // Resume an existing context only. Mounting a page must not open a device.
+    if (toy.resumeAudio) {
+      for (const name of ['pointerup','touchend','click','keyup']) listen(document, name, retryAudio)
+      listen(window, 'pageshow', retryAudio)
+      listen(document, 'visibilitychange', retryAudio)
+    }
     toy.setMuted(initialMute)
     toy.reset()
     toy.resize()
@@ -103,7 +148,7 @@ const LabPlayer = (() => {
     listen(window, 'blur', cancel)
     listen(document, 'visibilitychange', () => { if (document.hidden) cancel() })
     listen(window, 'pagehide', e => e.persisted ? cancel() : dispose())
-    return {...toy, cancel, reset, dispose}
+    return {...toy, setMuted, cancel, reset, dispose}
   }
 
   // The three entry points share the buttons, but own their own labels and storage.
@@ -135,7 +180,7 @@ const LabPlayer = (() => {
     return new Promise((resolve, reject) => {
       const script = document.createElement('script')
       script.async = false // Concurrent fetch, ordered execution.
-      script.src = src + revision
+      script.src = /-[a-f0-9]{16}\.js$/.test(src) ? src : src + revision
       script.onload = resolve
       script.onerror = () => reject(new Error('素材加载失败 ' + src))
       document.body.append(script)
@@ -166,7 +211,7 @@ const LabPlayer = (() => {
       } else {
         onPhase(assets.loading || '正在加载原声…')
       }
-      const scripts = assets.scripts.filter(name => !staged || !assets.embedded.includes(name))
+      const scripts = staged ? assets.webScripts ?? assets.scripts.filter(name => !assets.embedded.includes(name)) : assets.scripts
       await Promise.all([
         packs?.first(pct => onPhase('正在准备声音  ' + pct + '%')),
         loadScripts(scripts, signal)
@@ -178,6 +223,12 @@ const LabPlayer = (() => {
       const toy = await create({...options, mix:item.mixPreset, packs})
       try {
         signal?.throwIfAborted()
+        // Non-molten toys only use mono pools and have no layer bank.
+        if (packs && !packs.hasLayers) {
+          const dispose = toy.dispose
+          const frame = requestAnimationFrame(()=>packs.background({},document.getElementById('retry-sound')))
+          toy.dispose = () => {cancelAnimationFrame(frame);packs.dispose();dispose()}
+        }
         return connect(toy, options)
       } catch (error) {
         toy.dispose()
@@ -188,6 +239,6 @@ const LabPlayer = (() => {
       throw error
     }
   }
-  return {register, createModes, connect, bindButtons, load}
+  return {renderBudget, resumeAudio, register, createModes, connect, bindButtons, load}
 })()
 if (typeof module !== 'undefined') module.exports = LabPlayer
