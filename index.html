@@ -31,9 +31,9 @@ if (/^https?:$/.test(location.protocol) && !new URLSearchParams(location.hash.sl
   const entry = document.createElement('script')
   const cake = new URLSearchParams(location.search).get('toy') === 'basque' &&
     !new URLSearchParams(location.hash.slice(1)).has('mix')
-  const shelf = 'assets/boot-cdc27469c522570f.js?v=basque-cf266b8'
+  const shelf = 'assets/boot-de65e5348da01f86.js?v=basque-cf266b8'
   if (cake) document.getElementById('theme').href = 'night/basque-2edb24d36c6176d9.css'
-  entry.src = (cake || new URLSearchParams(location.search).get('toy') === 'sweet-potato') ? 'assets/boot-e46db9f5ad1a3e0e.js?v=gold-1' : shelf
+  entry.src = (cake || new URLSearchParams(location.search).get('toy') === 'sweet-potato') ? 'assets/boot-ff5d276bde038125.js?v=gold-1' : shelf
   entry.onerror = () => { document.getElementById('startup').hidden = false }
   document.body.append(entry)
 }

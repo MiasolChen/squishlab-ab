@@ -168,12 +168,12 @@ const catalogue = [
       "scripts": [
         "materials.js",
         "assets/caramel-foley.js",
-        "src/toys/sweet-potato/engine-cc87c302b0d83b76.js"
+        "src/toys/sweet-potato/engine-d28b3b959a937a3a.js"
       ],
       "loading": "正在准备红薯和声音…",
       "pack": "assets/player-aa36e56c8d675ac4.js",
       "webScripts": [
-        "src/toys/sweet-potato/engine-6c6b61d2b22181f2.js"
+        "src/toys/sweet-potato/engine-dabf55267364a398.js"
       ],
       "webImages": [
         "assets/46e55a545467480c.webp",
