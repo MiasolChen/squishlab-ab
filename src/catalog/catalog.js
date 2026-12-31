@@ -162,16 +162,18 @@ const catalogue = [
     "assets": {
       "player": "sweet-potato",
       "embedded": [
-        "materials.js"
+        "materials.js",
+        "assets/caramel-foley.js"
       ],
       "scripts": [
         "materials.js",
-        "src/toys/sweet-potato/engine-9feb1f750003e5e1.js"
+        "assets/caramel-foley.js",
+        "src/toys/sweet-potato/engine-cc87c302b0d83b76.js"
       ],
       "loading": "正在准备红薯和声音…",
-      "pack": "assets/player-3014f3ebac9a8a62.js",
+      "pack": "assets/player-aa36e56c8d675ac4.js",
       "webScripts": [
-        "src/toys/sweet-potato/engine-811bdcc4012a0a09.js"
+        "src/toys/sweet-potato/engine-6c6b61d2b22181f2.js"
       ],
       "webImages": [
         "assets/46e55a545467480c.webp",

@@ -26,14 +26,14 @@ if (/^https?:$/.test(location.protocol) && !new URLSearchParams(location.hash.sl
 <noscript>请开启 JavaScript 体验 SquishLab。</noscript>
 <button id="startup" hidden onclick="location.reload()">页面未能加载，点击重试</button>
 <script>
-// Basque uses pressure input and a separate render budget. Preserve the four existing players.
+// Basque uses pressure input and a separate render budget. Sweet potato also uses the newer render budget.
 {
   const entry = document.createElement('script')
   const cake = new URLSearchParams(location.search).get('toy') === 'basque' &&
     !new URLSearchParams(location.hash.slice(1)).has('mix')
-  const shelf = 'assets/boot-32cc7f40b2954f61.js?v=basque-cf266b8'
+  const shelf = 'assets/boot-cdc27469c522570f.js?v=basque-cf266b8'
   if (cake) document.getElementById('theme').href = 'night/basque-2edb24d36c6176d9.css'
-  entry.src = cake ? 'assets/boot-3a77e8663d316f6c.js?v=gold-1' : shelf
+  entry.src = (cake || new URLSearchParams(location.search).get('toy') === 'sweet-potato') ? 'assets/boot-e46db9f5ad1a3e0e.js?v=gold-1' : shelf
   entry.onerror = () => { document.getElementById('startup').hidden = false }
   document.body.append(entry)
 }
