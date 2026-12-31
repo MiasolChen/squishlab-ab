@@ -44,7 +44,7 @@ const catalogue = [
       "scripts": [
         "materials.js",
         "assets/foley.js",
-        "src/toys/egg/engine-463cbc7236a9ad76.js"
+        "src/toys/egg/engine-63c771dbfc74bb12.js"
       ],
       "embedded": [
         "materials.js",
@@ -53,7 +53,7 @@ const catalogue = [
       "loading": "正在加载材质和原声…",
       "pack": "assets/player-7893ebd00315509e.js",
       "webScripts": [
-        "src/toys/egg/engine-463cbc7236a9ad76.js"
+        "src/toys/egg/engine-63c771dbfc74bb12.js"
       ]
     },
     "mixPreset": {}
@@ -158,12 +158,12 @@ const catalogue = [
       ],
       "scripts": [
         "materials.js",
-        "src/toys/sweet-potato/engine-452381e175673d76.js"
+        "src/toys/sweet-potato/engine-930109c42d02d165.js"
       ],
       "loading": "正在准备红薯和声音…",
       "pack": "assets/player-9a009ba5006a57e2.js",
       "webScripts": [
-        "src/toys/sweet-potato/engine-ba5ba839891f988f.js"
+        "src/toys/sweet-potato/engine-35b64ef7526c9b1c.js"
       ]
     },
     "mixPreset": {}
@@ -220,12 +220,12 @@ const catalogue = [
       ],
       "scripts": [
         "materials.js",
-        "src/toys/kiwi/engine-57710ef7e3c50015.js"
+        "src/toys/kiwi/engine-6093189da18e3e35.js"
       ],
       "loading": "正在准备猕猴桃和声音…",
       "pack": "assets/player-c9ac2526f3123326.js",
       "webScripts": [
-        "src/toys/kiwi/engine-ea7f0d2905b133bc.js"
+        "src/toys/kiwi/engine-f364d11c4a660aae.js"
       ]
     },
     "mixPreset": {}

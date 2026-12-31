@@ -19,9 +19,9 @@ const LabPlayer = (() => {
 
   // Only adjust the backing store. Keep CSS geometry, hit tests and
   // simulation clocks independent of frame pressure.
-  function renderBudget(enabled = navigator.maxTouchPoints > 0 && devicePixelRatio >= 2) {
+  function renderBudget(enabled = navigator.maxTouchPoints > 0 && devicePixelRatio >= 2, startSmall = false) {
     const scales = [1, .8, .64]
-    let level = 0, slow = 0, fast = 0
+    let level = enabled && startSmall ? scales.length - 1 : 0, slow = 0, fast = 0
     return {
       get scale() { return scales[level] },
       sample(ms) {
