@@ -44,16 +44,20 @@ const catalogue = [
       "scripts": [
         "materials.js",
         "assets/foley.js",
-        "src/toys/egg/engine-63c771dbfc74bb12.js"
+        "src/toys/egg/engine-22f4348db11c4662.js"
       ],
       "embedded": [
         "materials.js",
         "assets/foley.js"
       ],
       "loading": "正在加载材质和原声…",
-      "pack": "assets/player-7893ebd00315509e.js",
+      "pack": "assets/player-dc5ec0f9d09f1cc1.js",
       "webScripts": [
-        "src/toys/egg/engine-63c771dbfc74bb12.js"
+        "src/toys/egg/engine-22f4348db11c4662.js"
+      ],
+      "webImages": [
+        "assets/46e55a545467480c.webp",
+        "assets/360c12a96b4834c7.webp"
       ]
     },
     "mixPreset": {}
@@ -102,12 +106,16 @@ const catalogue = [
       "player": "mandarin",
       "embedded": [],
       "scripts": [
-        "src/toys/mandarin/engine-ec28f403b268349e.js"
+        "src/toys/mandarin/engine-d528b524455e93c8.js"
       ],
       "loading": "正在准备糖霜橘子和声音…",
-      "pack": "assets/player-43205f90b5c220e9.js",
+      "pack": "assets/player-3d2b3cc50500619f.js",
       "webScripts": [
-        "src/toys/mandarin/engine-132c517b94b19007.js"
+        "src/toys/mandarin/engine-5d00a3005148be0e.js"
+      ],
+      "webImages": [
+        "assets/46e55a545467480c.webp",
+        "assets/fd3167288040ceb6.webp"
       ]
     }
   },
@@ -158,12 +166,16 @@ const catalogue = [
       ],
       "scripts": [
         "materials.js",
-        "src/toys/sweet-potato/engine-930109c42d02d165.js"
+        "src/toys/sweet-potato/engine-9feb1f750003e5e1.js"
       ],
       "loading": "正在准备红薯和声音…",
-      "pack": "assets/player-9a009ba5006a57e2.js",
+      "pack": "assets/player-3014f3ebac9a8a62.js",
       "webScripts": [
-        "src/toys/sweet-potato/engine-35b64ef7526c9b1c.js"
+        "src/toys/sweet-potato/engine-811bdcc4012a0a09.js"
+      ],
+      "webImages": [
+        "assets/46e55a545467480c.webp",
+        "assets/0387435315380102.webp"
       ]
     },
     "mixPreset": {}
@@ -220,12 +232,17 @@ const catalogue = [
       ],
       "scripts": [
         "materials.js",
-        "src/toys/kiwi/engine-6093189da18e3e35.js"
+        "src/toys/kiwi/engine-1af5818e0241eda4.js"
       ],
       "loading": "正在准备猕猴桃和声音…",
-      "pack": "assets/player-c9ac2526f3123326.js",
+      "pack": "assets/player-afd4c6d1c89f7281.js",
       "webScripts": [
-        "src/toys/kiwi/engine-f364d11c4a660aae.js"
+        "src/toys/kiwi/engine-cdc4be60513016b2.js"
+      ],
+      "webImages": [
+        "assets/46e55a545467480c.webp",
+        "assets/7f89ac9f04f49922.webp",
+        "assets/319591a919316790.webp"
       ]
     },
     "mixPreset": {}

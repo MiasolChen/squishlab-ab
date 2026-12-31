@@ -32,6 +32,13 @@ function mountHome({feels, groups}) {
     const name = document.createElement('h3')
     name.textContent = item.name
     link.append(img, name)
+    // Choosing a toy is a gesture. Open the audio device here unless muted.
+    link.addEventListener('click', event => {
+      if (!event.isTrusted || event.defaultPrevented || !(item.free || item.owned)) return
+      let muted = false
+      try { muted = sessionStorage.getItem('squishlab.muted') === '1' } catch {}
+      if (!muted) LabPlayer.warmAudio()
+    })
     if (item.free) {
       link.href = freeToyHref(item.id)
       img.src = item.cover + shelfRevision
