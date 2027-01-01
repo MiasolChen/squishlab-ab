@@ -304,5 +304,64 @@ const catalogue = [
       "webImages": []
     },
     "mixPreset": {}
+  },
+  {
+    "id": "watermelon",
+    "name": "爆汁西瓜",
+    "number": "06",
+    "productId": null,
+    "entitlementId": null,
+    "standard": true,
+    "free": true,
+    "status": "released",
+    "playable": true,
+    "categoryId": "crispy",
+    "seriesId": "fruit",
+    "seriesName": "水果系列",
+    "feelId": "molten",
+    "feelName": "流心",
+    "cover": "assets/watermelon-cover.webp",
+    "texture": "脆皮",
+    "feel": "瓜皮脆裂 · 绵沙粉瓤",
+    "guide": [
+      [
+        "touch",
+        "按裂瓜皮",
+        "轻触瓜皮时保持安静。按住一会儿，听瓜皮从细裂到迸开的声音。"
+      ],
+      [
+        "crack",
+        "换个地方捏",
+        "换到绿皮上再按，或用两指沿裂口向里挤出沙瓤。"
+      ],
+      [
+        "drag",
+        "揉出瓜汁",
+        "沿着碎皮来回推揉。越揉越细，汁水会从粉瓤里渗出。"
+      ],
+      [
+        "openBag",
+        "解开袋结",
+        "拆袋后能把瓜瓤推得更远。装回袋，接着揉。"
+      ]
+    ],
+    "assets": {
+      "player": "watermelon",
+      "embedded": [],
+      "scripts": [
+        "src/toys/watermelon/engine-d01b74bda02f3d68.js"
+      ],
+      "loading": "正在准备西瓜和声音…",
+      "pack": "assets/player-280f81837841bfc9.js",
+      "webScripts": [
+        "src/toys/watermelon/engine-e807bc0b653bf50d.js"
+      ],
+      "webImages": [
+        "assets/806630ce3d15ea77.webp",
+        "assets/b855ac21488d607a.webp",
+        "assets/2f2e5cc07c77258c.webp"
+      ]
+    },
+    "mixPreset": {}
   }
 ]
