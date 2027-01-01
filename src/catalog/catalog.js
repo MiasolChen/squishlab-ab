@@ -349,12 +349,12 @@ const catalogue = [
       "player": "watermelon",
       "embedded": [],
       "scripts": [
-        "src/toys/watermelon/engine-d01b74bda02f3d68.js"
+        "src/toys/watermelon/engine-00ce586669c34d51.js"
       ],
       "loading": "正在准备西瓜和声音…",
-      "pack": "assets/player-280f81837841bfc9.js",
+      "pack": "assets/player-70ce3b6c6253744a.js",
       "webScripts": [
-        "src/toys/watermelon/engine-e807bc0b653bf50d.js"
+        "src/toys/watermelon/engine-fa1e69196032ffd7.js"
       ],
       "webImages": [
         "assets/806630ce3d15ea77.webp",
