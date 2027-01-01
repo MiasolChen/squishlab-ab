@@ -234,12 +234,12 @@ const catalogue = [
       ],
       "scripts": [
         "materials.js",
-        "src/toys/kiwi/engine-1af5818e0241eda4.js"
+        "src/toys/kiwi/engine-14a95fbb490772d3.js"
       ],
       "loading": "正在准备猕猴桃和声音…",
-      "pack": "assets/player-afd4c6d1c89f7281.js",
+      "pack": "assets/player-6bbae00f857cd549.js",
       "webScripts": [
-        "src/toys/kiwi/engine-cdc4be60513016b2.js"
+        "src/toys/kiwi/engine-fc70ae800d78a7ee.js"
       ],
       "webImages": [
         "assets/46e55a545467480c.webp",

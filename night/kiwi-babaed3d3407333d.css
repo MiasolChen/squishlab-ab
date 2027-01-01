@@ -1,0 +1,363 @@
+:root {
+  color-scheme:dark;
+  --canvas:#141210;
+  --cream:#f5e8d8;
+  --warm:#efcd97;
+  --sub:#c2b3a3;
+  --edge:#f6d8a82e;
+  --left:max(5vw,env(safe-area-inset-left));
+  --right:max(5vw,env(safe-area-inset-right));
+  --top:max(env(safe-area-inset-top),clamp(14px,3.8dvh,42px));
+  --bottom:max(env(safe-area-inset-bottom),clamp(18px,5.6dvh,54px));
+  --side:min(93vw,64dvh,690px,100dvh - var(--top) - var(--bottom) - 232px);
+  font:16px/1.45 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+  color:var(--cream);
+  background:var(--canvas);
+}
+html { overflow:hidden }
+* { box-sizing:border-box; -webkit-tap-highlight-color:transparent }
+h1,h2,p,ol { margin:0; padding:0 }
+[hidden] { display:none!important }
+body {
+  position:relative; height:100dvh; margin:0; padding:var(--top) 0 var(--bottom);
+  display:flex; flex-direction:column; isolation:isolate;
+  user-select:none; -webkit-user-select:none; overflow:hidden;
+  background:linear-gradient(134deg,#241d18 0%,#171411 28%,#100f0e 75%);
+}
+body::after {
+  content:""; pointer-events:none; position:absolute; inset:0; z-index:-1;
+  background:url("grain.svg"); opacity:.045;
+}
+button {
+  display:inline-flex; justify-content:center; align-items:center; flex:none;
+  background:none; padding:0 10px; gap:7px; appearance:none; cursor:pointer;
+  min-height:44px; min-width:44px; border:none; border-radius:16px;
+  font:inherit; color:inherit; touch-action:manipulation;
+  transition:color .18s,transform .18s cubic-bezier(.22,.72,.2,1.45),background-color .2s;
+}
+svg { flex:none; width:23px; height:23px; stroke:currentColor; fill:none;
+  stroke-linecap:round; stroke-linejoin:round; stroke-width:1.65 }
+button:disabled { opacity:.48; cursor:wait }
+button:active:enabled { transform:scale(.94,.89) }
+:focus-visible { outline:2px solid var(--warm); outline-offset:-2px }
+button.round { padding:0; border-radius:50% }
+.bar,.brand,.tools,main,footer,nav,.guide-head { display:flex; align-items:center }
+.bar { justify-content:space-between; padding:0 var(--right) 0 var(--left); color:#d6c7b7 }
+.brand { gap:8px }
+.brand img { width:34px }
+.brand .wordmark { width:107px; opacity:.91; margin-top:4px }
+.tools { gap:6px; margin-right:-8px }
+#sound[aria-label="打开声音"] { color:var(--warm) }
+main { flex:1; min-height:0; flex-direction:column }
+.stage {
+  position:relative; display:grid; place-items:center; flex:none;
+  width:var(--side); aspect-ratio:1; margin-top:auto; margin-bottom:clamp(6px,2.5dvh,28px);
+}
+/* The lamplight stays behind the transparent canvas, never on the material. */
+.stage::before,.stage::after {
+  content:""; position:absolute; z-index:-2; inset:-68%; pointer-events:none;
+  transition:opacity .48s;
+  background:radial-gradient(ellipse 37% 36% at 46% 45%,#a0714a88 0%,#73503585 41%,#53331c39 72%,transparent 100%);
+}
+.stage::after {
+  opacity:.78; z-index:-1; transform:rotate(-34deg);
+  background:radial-gradient(ellipse 50% 26% at 47% 43%,#ffca8136 10%,#eea8511e 50%,transparent 88%);
+}
+body:has(#unwrap[aria-pressed="true"]) .stage::before { opacity:.71 }
+canvas {
+  grid-area:1/1; width:100%; aspect-ratio:1; touch-action:none;
+  cursor:grab; transform:rotate(-1.5deg); visibility:hidden;
+  filter:drop-shadow(4px 14px 13px #0703009c);
+}
+canvas:active { cursor:grabbing }
+.ready canvas { visibility:visible }
+body:has(#unwrap[aria-pressed=true]) canvas { filter:drop-shadow(6px 15px 11px #080400bd) }
+#loading,#failure { grid-area:1/1; text-align:center; z-index:1 }
+#loading img {
+  transform-origin:50% 88%; /* The flat foot of the ingot sits at y=53 of 60. */
+  animation:ingot-bounce 1.65s ease-in-out infinite;
+}
+@keyframes ingot-bounce {
+  0%,74%,100% { transform:none; filter:brightness(1) }
+  16% { transform:scale(1.06,.92) }
+  38% { transform:translateY(-15%) rotate(-5deg); filter:brightness(1.13) }
+  56% { transform:scale(1.05,.94) rotate(2deg) }
+  66% { transform:translateY(-3%) }
+}
+#phase,#error { line-height:1.6; margin:12px 0; color:var(--cream) }
+.title { order:2; margin-bottom:auto }
+h1 { font-size:clamp(1.13rem,2.6dvh,1.55rem); line-height:1.45; font-weight:500; letter-spacing:.12em; text-indent:.12em; color:#f5e9d8 }
+footer { display:contents }
+#retry-sound { order:3; min-height:44px; color:var(--warm); font-size:.85rem }
+nav { order:4; width:min(76vw,320px); justify-content:center; margin-top:12px }
+nav button {
+  flex:1; gap:8px; height:68px; font-size:.81rem; letter-spacing:.06em;
+  color:#d6c7b8; flex-direction:column; font-weight:450;
+}
+nav button svg { width:25px; height:25px; stroke-width:1.6 }
+#unwrap { color:var(--warm) }
+#unwrap::before { content:""; width:28px; height:28px; margin:-1.5px auto; background:center / contain no-repeat url("pouch.svg") }
+#unwrap[aria-pressed=true]::before { background-image:url("rewrap.svg") }
+#unwrap svg { display:none }
+.bar,nav,.title { transition:opacity .32s ease }
+.pressing .bar,.pressing nav { opacity:.36; transition-delay:.2s }
+.pressing .title { opacity:.65 }
+.pressing .stage::after { opacity:1 }
+.burst #reset svg { color:var(--warm) }
+
+dialog {
+  padding:20px 22px; overflow:hidden; margin:auto; color:var(--cream);
+  width:min(92vw,455px); max-width:none; max-height:calc(100dvh - var(--top) - var(--bottom));
+  border:1px solid var(--edge); border-radius:28px; box-shadow:0 20px 60px #0007;
+  background:linear-gradient(165deg,#322922,#1c1916 92%);
+}
+dialog[open] { display:flex; flex-direction:column; animation:open .22s ease-out }
+dialog::backdrop { background:#090705b3; backdrop-filter:blur(8px) }
+@keyframes open { from { transform:translateY(9px); opacity:0 } }
+.guide-head { justify-content:space-between; flex:none; margin-bottom:12px }
+h2 { font-size:1.18rem; font-weight:600; letter-spacing:.04em }
+.guide-head .round { color:var(--sub); margin-right:-8px }
+.guide-head .round svg { width:21px }
+.instructions { overflow:auto; overscroll-behavior:contain; min-height:0; scrollbar-width:thin; scrollbar-color:#ac917d66 transparent }
+.primary {
+  border-radius:30px; padding:0 15px; font-size:.88rem;
+  background:var(--warm); color:#2c2115; font-weight:600;
+}
+#guide li,#bag-guide { display:flex; gap:12px; padding:15px 2px }
+#guide li + li { border-top:1px solid var(--edge) }
+#bag-guide { color:var(--warm) }
+#guide strong { font-size:1rem; font-weight:550 }
+#guide p { color:var(--sub); font-size:.87rem; line-height:1.6; margin-top:4px }
+#guide li svg,#bag-guide svg { color:var(--warm); width:24px; height:24px }
+
+@media (hover:hover) {
+  button:enabled:hover { color:#ffe5be; background-color:#efce9810 }
+  .primary:enabled:hover { background:#ffe2b4; color:#2c2115 }
+}
+@media (max-height:680px) {
+  :root { --bottom:max(env(safe-area-inset-bottom),16px); --top:max(env(safe-area-inset-top),10px) }
+  .stage { margin-bottom:4px }
+  nav { margin-top:6px }
+  nav button { height:60px; gap:5px }
+}
+@media (max-height:535px) and (orientation:landscape) {
+  :root {
+    --left:max(12px,env(safe-area-inset-left)); --right:max(12px,env(safe-area-inset-right));
+    --side:min(86dvh,100vw - var(--left) - var(--right) - 242px);
+  }
+  .bar { position:absolute; inset:var(--top) var(--right) auto var(--left); padding:0; z-index:1; pointer-events:none }
+  .tools { pointer-events:auto; margin:0; gap:1px }
+  .brand { gap:4px }
+  .brand img { width:24px }
+  .brand .wordmark { width:min(13vw,85px) }
+  main {
+    display:grid; grid-template-columns:minmax(0,1fr) var(--side) minmax(0,1fr);
+    grid-template-rows:1fr auto auto 1fr; padding:0 var(--right) 0 var(--left);
+    column-gap:6px; justify-items:center;
+  }
+  .stage { margin:0; grid-column:2; grid-row:1/-1 }
+  .title { grid-column:1; grid-row:2; margin:0 }
+  h1 { font-size:min(1rem,2.9vw); letter-spacing:.035em }
+  #retry-sound { grid-column:1; grid-row:3; font-size:.7rem; text-align:center; text-wrap:balance; margin:7px 0 0 }
+  nav { grid-column:3; grid-row:1/-1; width:100%; flex-direction:column; gap:3dvh; margin:30px 0 0 }
+  nav button { flex:none; flex-direction:row; width:100%; height:50px; font-size:.78rem; padding:0; gap:4px }
+  nav button svg,#unwrap::before { width:21px; height:21px }
+  #unwrap::before { margin:0 }
+}
+@media (prefers-reduced-motion:reduce) {
+  *,*::before,*::after { transition:none!important; animation:none!important }
+}
+
+.back-home {
+  display:inline-flex; align-items:center; gap:5px; min-height:44px;
+  text-decoration:none; color:var(--cream); pointer-events:auto; font-size:15px;
+}
+.back-home svg { transform:rotate(180deg); width:18px }
+
+/* The spray canvas extends past the viewport. Keep focus and taps from
+   scrolling the stage underneath that fixed canvas. */
+body[data-style=mandarin] { overflow:clip }
+body[data-style=mandarin] canvas { position:fixed; inset:-5dvh -5vw; width:110vw; height:110dvh; transform:none; }
+body[data-style=mandarin] :is(.bar,nav,.title) { z-index:1; }
+body[data-style=mandarin] .title { pointer-events:none; text-shadow:0 1px 4px #241609; }
+body[data-style=mandarin]:has(#unwrap[aria-pressed=true]) .title::before {
+  content:""; position:absolute; inset:-3px -10px; z-index:-1;
+  background:#21160fe0; border-radius:12px; box-shadow:0 0 9px 5px #21160f80;
+}
+body[data-style=mandarin] .title { position:relative }
+
+/* Keep the long side of the pouch on the long side of the screen.
+   The canvas stays in material coordinates even during a device rotation. */
+body[data-style=sweet-potato] {
+  --room:calc(100dvh - var(--top) - var(--bottom) - 148px - 3.25rem);
+  --long:min(95vw, var(--room) * 1.4, 1060px);
+  --short:calc(var(--long) / 1.4);
+}
+body[data-style=sweet-potato] .stage { width:var(--long); height:var(--short); aspect-ratio:auto }
+body[data-style=sweet-potato] canvas { position:absolute; width:var(--long); height:var(--short); aspect-ratio:auto }
+@media (max-height:680px) {
+  body[data-style=sweet-potato] { --room:calc(100dvh - var(--top) - var(--bottom) - 122px - 2.75rem) }
+}
+@media (orientation:portrait) {
+  body[data-style=sweet-potato] { --long:min(135vw, var(--room), 980px) }
+  body[data-style=sweet-potato] .stage { width:var(--short); height:var(--long) }
+  /* Exchange the long and short axes without flipping the key light. */
+  body[data-style=sweet-potato] canvas { --orientation:matrix(0,1,1,0,0,0) }
+}
+@media (max-height:535px) and (orientation:landscape) {
+  body[data-style=sweet-potato] { --long:min(122dvh, 100vw - var(--left) - var(--right) - 242px); --side:var(--long) }
+}
+
+/* The moving body may pass under the controls. Keep the bag button usable. */
+body[data-style=sweet-potato] canvas { transform:rotate(-1.5deg) var(--orientation, translate(0)) var(--carry, translate(0)) }
+body[data-style=sweet-potato] :is(.bar,nav) { z-index:2 }
+body[data-style=sweet-potato] .title { pointer-events:none; text-shadow:0 1px 4px #1f0d00 }
+
+/* Free runoff extends under the controls but remains draggable between them. */
+body:is([data-style=kiwi],[data-style=egg]) :is(.bar,.title,nav) { z-index:1; pointer-events:none }
+body:is([data-style=kiwi],[data-style=egg]) :is(.bar button,footer button,.back-home) { pointer-events:auto }
+/* Keep keyboard focus on the stage while the drawing area expands. */
+body[data-style=egg] .stage:has(canvas:focus-visible) { outline:2px solid var(--warm); outline-offset:-2px }
+body[data-style=egg] .stage:has(canvas:focus-visible) canvas { outline:none }
+
+body[data-style=basque] canvas { position:fixed; inset:0; width:100vw; height:100dvh; transform:none }
+body[data-style=basque] :is(.bar,.title,nav) { z-index:1; pointer-events:none }
+body[data-style=basque] :is(.bar button,footer button,.back-home) { pointer-events:auto }
+/* A free stretch can reach under the caption. Fade it
+   without shifting the stage or the current fingertip projection. */
+body[data-style=basque]:has(#unwrap[aria-pressed=true]) .title {
+  text-shadow:0 1px 3px #231207, 0 0 8px #231207;
+}
+body[data-style=basque].pressing:has(#unwrap[aria-pressed=true]) .title { opacity:0 }
+/* Leave the dish centred when there is enough vertical breathing room. */
+.title:has(.skins) { display:grid; justify-items:center; gap:10px; text-align:center }
+.skins {
+  display:flex; width:min(82vw,326px); padding:2px; pointer-events:auto;
+  background:#120e0bcc; border:1px solid #f4ce9842; border-radius:32px;
+  box-shadow:inset 0 1px 4px #0e080670; text-shadow:none;
+}
+.skins button { flex:1 auto; padding:0 6px; gap:6px; white-space:nowrap; border-radius:28px; font-size:.84rem; letter-spacing:.015em }
+#skin-matcha::before {
+  background:radial-gradient(ellipse at 35% 28%,#c5dd56,transparent 42%),
+    linear-gradient(153deg,#588415,#658b13 50%,#e0e5a8 59%,#86a343 80%);
+}
+@media (max-width:420px) {
+  .skins { width:min(94vw,354px) }
+  .skins button { font-size:clamp(11px,3.44vw,14px); gap:4px; padding:0 3px }
+  .skins button::before { width:21px; height:21px }
+}
+.skins button[aria-pressed=true] {
+  background:linear-gradient(#ffda8e,#f5c66d); color:#311d10; font-weight:600;
+}
+.skins button::before {
+  content:""; width:27px; height:27px; border-radius:50%; flex:none;
+  box-shadow:inset 1px 2px 3px #fff5d04a,inset -2px -2px 4px #1b08059c;
+  background:radial-gradient(ellipse at 25% 30%,#ffe4ac 1%,transparent 7%),
+    radial-gradient(at 60% 68%,#ffac34,transparent 38%),
+    radial-gradient(at 24% 15%,#df7c14,#762508 48%,#c0550a 82%);
+}
+#skin-chocolate::before {
+  background:radial-gradient(ellipse 21% 12% at 28% 25%,#ffdfcaac,transparent),
+    radial-gradient(ellipse at 65% 70%,#913f1f,transparent 47%),
+    linear-gradient(134deg,#38170d,#763117 32%,#34150e 49%,#692a17 70%,#250f08);
+}
+body.pressing:has(#unwrap[aria-pressed=true]) .skins,
+body:not(.ready) .skins { pointer-events:none }
+body:not(.ready) .skins { visibility:hidden }
+@media (min-height:536px), (orientation:portrait) {
+  main:has(.skins) {
+    --raise:clamp(0px,100dvh - 760px,60px);
+    padding-top:var(--raise);
+    --side:min(93vw,64dvh,690px,100dvh - var(--top) - var(--bottom) - 284px - var(--raise));
+  }
+}
+@media (max-height:680px) {
+  .title:has(.skins) { gap:4px }
+  .skins button { font-size:min(.8rem,3.55vw); gap:4px }
+  .skins button::before { width:21px; height:21px }
+}
+@media (max-height:535px) and (orientation:landscape) {
+  .title:has(.skins) h1 { font-size:min(.98rem,2.35vw); letter-spacing:0 }
+  .skins { flex-direction:column; width:min(100%,148px); border-radius:22px }
+  .skins button { padding:0 5px; font-size:.74rem; gap:4px; white-space:nowrap }
+}
+@media (min-height:536px), (orientation:portrait) {
+  body[data-style=basque]:has(.low-edge) .title h1 { opacity:0 }
+  body[data-style=basque]:has(.low-edge) .skins { transform:translateY(6px) }
+}
+body[data-style=basque] #unwrap::before { display:none }
+body[data-style=basque] #unwrap svg { display:block }
+
+/* Feedback occupies existing negative space and never participates in hit testing. */
+.found {
+  position:fixed; z-index:8; pointer-events:none; transform:translate(-50%,-50%);
+  display:flex; align-items:center; gap:9px; width:max-content; padding:6px 15px 6px 10px;
+  color:#ffeed4; font-size:14px; line-height:1.35; font-weight:500; text-align:left;
+  border-radius:25px; border:1px solid #ffdfa64f; background:#20160ee6;
+  box-shadow:0 4px 15px #140a0338;
+}
+.found img { width:32px; height:32px; object-fit:contain; flex:none }
+.found span { min-width:0; overflow:hidden; white-space:nowrap; text-overflow:ellipsis }
+.found strong { display:block; color:#ffda88; font-weight:550 }
+.found.beans {
+  padding:0; background:none; border:none; box-shadow:none; color:#ffe095;
+  font-size:19px; font-weight:600; text-shadow:0 2px 5px #361700; gap:6px;
+}
+.found.beans::before,.found.beans::after { content:'✦'; position:absolute; color:#ffe8ad; font-size:12px; left:-12px; top:-5px }
+.found.beans::after { font-size:9px; left:auto; right:-10px; top:16px }
+.found.beans i {
+  width:18px; height:18px; border-radius:50%;
+  background:radial-gradient(circle at 32% 25%,#fffce6 4%,#ffdf88 18%,#e9ad42 43%,#955015 73%,#ffce67 90%);
+  box-shadow:0 2px 5px #1d100988,inset 0 0 2px #fff1bf;
+}
+.found.side:not(.beans) { font-size:12px; padding:5px 8px; gap:5px; border-radius:14px }
+.found.side img { width:22px; height:22px }
+.found.side span { white-space:normal; overflow-wrap:anywhere; max-height:4.05em }
+@media (max-height:680px) {
+  .found:not(.beans) { font-size:12px; padding:3px 10px; gap:5px }
+  .found img { width:22px; height:22px }
+}
+@media (prefers-reduced-motion:no-preference) {
+  .found { animation:discovery-toast var(--duration) ease-out both }
+  .found.beans { animation-name:discovery-beans }
+  @keyframes discovery-toast {
+    from { opacity:0; translate:0 -6px }
+    12%,82% { opacity:1; translate:0 0 }
+    to { opacity:0; translate:0 -3px }
+  }
+  @keyframes discovery-beans {
+    from { opacity:0; translate:0 6px }
+    16%,70% { opacity:1 }
+    to { opacity:0; translate:0 -12px }
+  }
+}
+
+body:is([data-style=watermelon],[data-style=frosted-strawberry]) { overflow:clip }
+body:is([data-style=watermelon],[data-style=frosted-strawberry]) canvas { position:fixed; inset:0; width:100vw; height:100dvh; transform:none }
+body:is([data-style=watermelon],[data-style=frosted-strawberry]) :is(.bar,.title,nav) { z-index:1; pointer-events:none }
+body:is([data-style=watermelon],[data-style=frosted-strawberry]) :is(.bar button,footer button,.back-home) { pointer-events:auto }
+body:is([data-style=watermelon],[data-style=frosted-strawberry]) .title { text-shadow:0 1px 4px #130900 }
+@media (min-height:536px), (orientation:portrait) {
+  body:is([data-style=watermelon],[data-style=frosted-strawberry]) .stage {
+    width:min(98vw,78dvh,780px);
+    height:min(100dvh - var(--top) - var(--bottom) - 213px,134vw,955px)
+  }
+}
+
+/* Keep the lighting behind the translucent rice paper and juice. */
+body[data-style=frosted-strawberry] {
+  background:radial-gradient(ellipse at 50% 46%,#452519,#23130f 65%,#150d0b);
+}
+body[data-style=frosted-strawberry]::after,
+body[data-style=frosted-strawberry] .stage::before,
+body[data-style=frosted-strawberry] .stage::after { display:none }
+body[data-style=frosted-strawberry] canvas,
+body[data-style=frosted-strawberry]:has(#unwrap[aria-pressed=true]) canvas { filter:none }
+@media (min-height:536px), (orientation:portrait) {
+  /* Keep the full length of the bamboo handle available for pressing. */
+  body[data-style=frosted-strawberry] .title {
+    position:absolute; top:var(--top); height:44px; display:grid; place-items:center;
+  }
+  body[data-style=frosted-strawberry] .title h1 { font-size:clamp(16px,5vw,22px) }
+  body[data-style=frosted-strawberry] nav { margin-top:auto; column-gap:48px }
+}
