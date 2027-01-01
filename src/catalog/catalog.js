@@ -44,16 +44,18 @@ const catalogue = [
       "scripts": [
         "materials.js",
         "assets/foley.js",
-        "src/toys/egg/engine-22f4348db11c4662.js"
+        "assets/egg-foley.js",
+        "src/toys/egg/engine-6814aad030d4b449.js"
       ],
       "embedded": [
         "materials.js",
-        "assets/foley.js"
+        "assets/foley.js",
+        "assets/egg-foley.js"
       ],
       "loading": "正在加载材质和原声…",
-      "pack": "assets/player-dc5ec0f9d09f1cc1.js",
+      "pack": "assets/player-c52f9f19a89b169b.js",
       "webScripts": [
-        "src/toys/egg/engine-22f4348db11c4662.js"
+        "src/toys/egg/engine-3c947b6bc7a8299d.js"
       ],
       "webImages": [
         "assets/46e55a545467480c.webp",
