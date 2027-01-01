@@ -5,54 +5,29 @@
 <meta name="theme-color" content="#14110f">
 <script>
 if (/^https?:$/.test(location.protocol) && !new URLSearchParams(location.hash.slice(1)).has('mix')) {
-  const resources={"egg":[["fetch","sound-1335bab4236c6b87.bin"],["script","assets/player-c52f9f19a89b169b.js"],["script","src/toys/egg/engine-3c947b6bc7a8299d.js"],["image","assets/46e55a545467480c.webp"],["image","assets/360c12a96b4834c7.webp"]],"mandarin":[["fetch","sound-f5bf7153fa753e38.bin"],["script","assets/player-90eea619bc2649ee.js"],["script","src/toys/mandarin/engine-4f863859802ff21e.js"],["image","assets/46e55a545467480c.webp"],["image","assets/fd3167288040ceb6.webp"]],"sweet-potato":[["fetch","sound-0d8c0abd8885cb07.bin"],["script","assets/player-3014f3ebac9a8a62.js"],["script","src/toys/sweet-potato/engine-811bdcc4012a0a09.js"],["image","assets/46e55a545467480c.webp"],["image","assets/0387435315380102.webp"]],"kiwi":[["fetch","sound-b3228a2d119e2463.bin"],["script","assets/player-6bbae00f857cd549.js"],["script","src/toys/kiwi/engine-fc70ae800d78a7ee.js"],["image","assets/46e55a545467480c.webp"],["image","assets/7f89ac9f04f49922.webp"],["image","assets/319591a919316790.webp"]],"basque":[["fetch","sound-3de58645734496e3.bin"],["script","assets/player-c54562350063dc1c.js"],["script","src/toys/basque/engine-5e3ef3d786213c97.js"]],"watermelon":[["fetch","sound-c0fb1241e430ac1b.bin"],["script","assets/player-70ce3b6c6253744a.js"],["script","src/toys/watermelon/engine-fa1e69196032ffd7.js"],["image","assets/806630ce3d15ea77.webp"],["image","assets/b855ac21488d607a.webp"],["image","assets/2f2e5cc07c77258c.webp"]]}
-  const id=new URLSearchParams(location.search).get('toy')
-  for(const [type,url] of (Object.hasOwn(resources,id)?resources[id]:[])){
-    const link=document.createElement('link')
-    link.rel='preload'
-    link.as=type
-    if(type==='fetch'){link.crossOrigin='anonymous';link.fetchPriority='high'}
-    link.href=url
-    document.head.append(link)
+  const resources={"egg":[["fetch","sound-1335bab4236c6b87.bin"],["script","assets/player-c52f9f19a89b169b.js"],["script","src/toys/egg/engine-9e5894e4112e6308.js"],["image","assets/46e55a545467480c.webp"],["image","assets/360c12a96b4834c7.webp"]],"mandarin":[["fetch","sound-f5bf7153fa753e38.bin"],["script","assets/player-fb3d87fa80f3ba99.js"],["script","src/toys/mandarin/engine-bae3d888900bc47a.js"],["image","assets/46e55a545467480c.webp"],["image","assets/fd3167288040ceb6.webp"]],"sweet-potato":[["fetch","sound-0e73bc7ed886dab2.bin"],["script","assets/player-193b1ac6d789c06f.js"],["script","src/toys/sweet-potato/engine-bc0138311256975f.js"],["image","assets/46e55a545467480c.webp"],["image","assets/0387435315380102.webp"]],"kiwi":[["fetch","sound-b3228a2d119e2463.bin"],["script","assets/player-6bbae00f857cd549.js"],["script","src/toys/kiwi/engine-ff730702502bb22c.js"],["image","assets/46e55a545467480c.webp"],["image","assets/7f89ac9f04f49922.webp"],["image","assets/319591a919316790.webp"]],"basque":[["fetch","sound-7dbb916299634f64.bin"],["script","assets/player-bac7abd0b4ab8c5d.js"],["script","src/toys/basque/engine-cb239b1befc67bc2.js"]],"watermelon":[["fetch","sound-c0fb1241e430ac1b.bin"],["script","assets/player-70ce3b6c6253744a.js"],["script","src/toys/watermelon/engine-8567651b55aadc1b.js"],["image","assets/806630ce3d15ea77.webp"],["image","assets/b855ac21488d607a.webp"],["image","assets/2f2e5cc07c77258c.webp"]],"frosted-strawberry":[["fetch","sound-9da93f6efc448dd7.bin"],["script","assets/player-95bad4939f7999d2.js"],["script","src/toys/frosted-strawberry/engine-0d2ea68227724c38.js"],["image","assets/8c559496fbb9e53d.png"],["image","assets/07c734f31a5859ec.png"]]}
+  window.preloadToy=id=>{
+    for(const [type,url] of (Object.hasOwn(resources,id)?resources[id]:[])){
+      const link=document.createElement('link')
+      link.rel='preload'
+      link.as=type
+      if(type==='fetch'){link.crossOrigin='anonymous';link.fetchPriority='high'}
+      link.href=url
+      document.head.append(link)
+    }
   }
+  window.preloadToy(new URLSearchParams(location.search).get('toy'))
 }
 </script>
-<title>捏捏馆 · SquishLab</title>
-<link rel="icon" href="assets/mark.svg">
-<link id="theme" rel="stylesheet" href="night/night.css?v=gallery-6">
-<link rel="stylesheet" href="night/home.css?v=gallery-6">
-<link rel="stylesheet" href="night/account.css?v=gallery-6">
+<title>财神捏金铺</title>
+<link rel="icon" href="assets/mark.svg?v=ingot-1">
+<link rel="stylesheet" href="night/night.css?v=brand-1">
+<link rel="stylesheet" href="night/home.css?v=brand-1">
+<link rel="stylesheet" href="night/account.css?v=brand-1">
 <body data-home>
-<noscript>请开启 JavaScript 体验 SquishLab。</noscript>
+<noscript>请开启 JavaScript 体验财神捏金铺。</noscript>
 <button id="startup" hidden onclick="location.reload()">页面未能加载，点击重试</button>
-<script>
-// Basque uses pressure input and a separate render budget. Sweet potato also uses the newer render budget.
-{
-  const entry = document.createElement('script')
-  const cake = new URLSearchParams(location.search).get('toy') === 'basque' &&
-    !new URLSearchParams(location.hash.slice(1)).has('mix')
-  const shelf = 'assets/boot-2a0eefae78a9de11.js'
-  if (cake) document.getElementById('theme').href = 'night/basque-2edb24d36c6176d9.css'
-  entry.src = (cake || new URLSearchParams(location.search).get('toy') === 'sweet-potato') ? 'assets/boot-ff5d276bde038125.js?v=gold-1' : shelf
-  if (new URLSearchParams(location.search).get('toy') === 'watermelon') {
-    document.getElementById('theme').href = 'night/watermelon-e387812a1014652f.css'
-    entry.src = 'assets/boot-92bf6cc8ad1e54d2.js?v=watermelon-10'
-  }
-  if (new URLSearchParams(location.search).get('toy') === 'mandarin') {
-    document.getElementById('theme').href = 'night/watermelon-e387812a1014652f.css'
-    entry.src = 'assets/boot-afe3a8769ddeb2b6.js'
-  }
-  if (new URLSearchParams(location.search).get('toy') === 'kiwi') {
-    document.getElementById('theme').href = 'night/kiwi-babaed3d3407333d.css'
-    entry.src = 'assets/boot-4b39d66914acbd19.js'
-  }
-  if (new URLSearchParams(location.search).get('toy') === 'egg' || new URLSearchParams(location.hash.slice(1)).has('mix')) {
-    document.getElementById('theme').href = 'night/kiwi-babaed3d3407333d.css'
-    entry.src = 'assets/boot-59a61501f89eb2f4.js'
-  }
-  entry.onerror = () => { document.getElementById('startup').hidden = false }
-  document.body.append(entry)
-}
-</script>
+<script src="assets/boot-6970c4e5675b8eb8.js?v=brand-1" onerror="document.getElementById('startup').hidden=false"></script>
+<script>window.bootLab?.('night/night.js')</script>
 </body>
 </html>

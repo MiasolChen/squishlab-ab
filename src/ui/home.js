@@ -6,16 +6,14 @@ function freeToyHref(id) {
 
 function mountHome({feels, groups}) {
   document.body.classList.add('home')
-  document.title = '捏捏馆 · SquishLab'
   document.body.insertAdjacentHTML('afterbegin', `
     <div class="library">
       <header class="mast">
-        <div class="brand"><img src="assets/mark.svg" alt=""><img class="wordmark" src="assets/wordmark.svg" alt="SquishLab"></div>
-        <span>免费玩 · 无需登录</span>
+        <h1 class="brand"><img src="${LabUI.mark}" alt="">财神捏金铺</h1>
+        <button id="sound" disabled>${LabUI.icon('sound')}<span data-sound-label></span></button>
       </header>
       <main class="browse">
         <div class="heading">
-          <h1>捏捏馆</h1>
           <div class="filters" role="group" aria-label="按手感筛选"></div>
         </div>
         <div class="results" aria-live="polite"></div>
@@ -27,18 +25,15 @@ function mountHome({feels, groups}) {
   function card(item) {
     const link = document.createElement('a')
     link.className = 'toy'
+    link.dataset.id = item.id
     const img = document.createElement('img')
     img.alt = ''
     const name = document.createElement('h3')
     name.textContent = item.name
-    link.append(img, name)
-    // Choosing a toy is a gesture. Open the audio device here unless muted.
-    link.addEventListener('click', event => {
-      if (!event.isTrusted || event.defaultPrevented || !(item.free || item.owned)) return
-      let muted = false
-      try { muted = sessionStorage.getItem('squishlab.muted') === '1' } catch {}
-      if (!muted) LabPlayer.warmAudio()
-    })
+    const art = document.createElement('div')
+    art.className = 'cover'
+    art.append(img)
+    link.append(art, name)
     if (item.free) {
       link.href = freeToyHref(item.id)
       img.src = item.cover + shelfRevision
@@ -46,10 +41,29 @@ function mountHome({feels, groups}) {
     } else {
       link.classList.add('restricted')
       img.src = '/api/cover/' + encodeURIComponent(item.id)
+      const choices = item.flavors?.length > 1
+      if (choices) {
+        // Two representative covers fit the card. The chooser lists every variant.
+        const other = img.cloneNode()
+        other.src = '/api/cover/' + encodeURIComponent(item.flavors[1].id)
+        art.append(other)
+      }
       const action = document.createElement('span')
-      action.textContent = item.owned ? '捏一捏' : '兑换解锁'
+      if (item.kind) {
+        const badge = document.createElement('small')
+        badge.textContent = item.kind
+        link.append(badge)
+      }
+      const skins = item.category==='SPECIAL'
+      const detail = choices ? item.flavors.length+(skins?' 种外观':' 个口味') : item.flavors?.[0].name
+      const label = item.baseOnly ? '旧版单款' : detail
+      const verb = item.owned ? (choices ? (skins?'选外观':'选口味') : '捏一捏') : '兑换解锁'
+      action.textContent = [label,verb].filter(Boolean).join(' · ')
       link.append(action)
-      if (item.owned) link.href = '/api/play/' + encodeURIComponent(item.id) + '/'
+      if (choices || (!item.owned && item.flavors?.length)) {
+        link.href = '#flavors'
+        link.onclick = e => { e.preventDefault(); item.choose() }
+      } else if (item.owned) link.href = '/api/play/' + encodeURIComponent(item.id) + '/'
       else {
         link.href = '#redeem'
         link.onclick = e => { e.preventDefault(); item.unlock() }
@@ -82,8 +96,7 @@ function mountHome({feels, groups}) {
   }
   rebuild()
   return items => {
-    document.querySelector('.mast span').textContent = items.length ? '免费款无需登录' : '免费玩 · 无需登录'
-    const view = browseCatalogue([...catalogue,...items])
+    const view = browseCatalogue([...catalogue,...items],true)
     feels = view.feels
     groups = view.groups
     rebuild()

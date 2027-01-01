@@ -5,10 +5,19 @@ body.home {
 .library { max-width:780px; margin:auto; padding:max(9px,env(safe-area-inset-top)) 0 max(24px,env(safe-area-inset-bottom)) }
 .mast,.heading,.filters,.results h2 { display:flex; align-items:center; gap:8px; flex-wrap:wrap }
 .mast { min-height:54px; padding-bottom:9px; border-bottom:1px solid var(--edge) }
-.mast span { margin-left:auto; font-size:14px; color:#ddc6ac }
-.home .browse { display:block; padding:0; margin-top:14px }
-.heading { justify-content:space-between }
-.heading h1 { font-size:25px; letter-spacing:.04em }
+.mast #sound {
+  margin-left:auto; gap:5px; padding:0 12px; font-size:14px; color:var(--warm);
+  border:1px solid var(--edge); border-radius:24px;
+}
+.mast #sound svg { width:19px; height:19px }
+.mast #sound[aria-label="打开声音"] { background:#efcd9712 }
+@media (max-width:420px) {
+  .mast #sound { padding:0 8px; font-size:13px }
+}
+@media (max-width:359px) {
+  .mast #sound span { display:none }
+}
+.home .browse { display:block; justify-items:normal; padding:0; margin-top:14px }
 .filters button {
   position:relative; isolation:isolate; min-width:64px; border-radius:24px;
   font-size:14px; color:var(--sub);
@@ -35,7 +44,7 @@ body.home {
 .toy[href^="?toy=sweet-potato"] { --light:#903e20 }
 .toy[href^="?toy=kiwi"] { --light:#72652e }
 .toy img {
-  width:min(82%,15.4vw,150px); aspect-ratio:1; object-fit:contain;
+  width:100%; aspect-ratio:1; object-fit:contain;
   filter:drop-shadow(0 8px 6px #1a080767); transform:rotate(7deg);
 }
 .toy h3 { margin:0; font-size:clamp(14px,2.7vw,18px); text-align:center; overflow-wrap:anywhere }
@@ -46,7 +55,6 @@ body.home {
   .toy:hover img { transform:rotate(2deg) scale(1.06) }
 }
 @media (max-width:420px) {
-  .mast span { font-size:12px }
   .mast .my-account { padding:0 8px; font-size:13px; gap:4px }
   .mast .brand img:first-child { width:26px }
   .mast .brand .wordmark { width:86px }
@@ -59,6 +67,68 @@ body.home {
   .mast { min-height:44px; padding-bottom:3px }
   .home .browse,.results section { margin-top:4px }
   .results section { row-gap:4px }
-  .toy img { width:min(17dvh,82%) }
+  .toy .cover { width:min(17dvh,82%) }
   .toy h3 { font-size:14px }
+}
+
+.mast .brand { text-indent:0; font: bold clamp(16px,4vw,21px)/1.2 "Songti SC",serif; letter-spacing:.07em; color:#ffe1a3 }
+.cover { display:flex; align-items:center; justify-content:center; width:min(82%,15.4vw,150px); aspect-ratio:1 }
+.cover img:not(:only-child) { width:76%; margin:0 -12%; transform:rotate(-12deg) }
+.cover img+img:not(:only-child) { transform:translateY(9%) rotate(15deg) }
+[data-api] .results section { grid-template-columns:repeat(2,minmax(0,1fr)) }
+[data-api] .cover { width:min(78%,33vw,175px) }
+[data-api] .toy { padding:12px 6px 15px; gap:5px; text-align:center }
+[data-api] .toy[data-id=basque] { --light:#b57029 }
+[data-api] .toy[data-id=mandarin] { --light:#b86023 }
+[data-api] .toy[data-id=kiwi] { --light:#737632 }
+[data-api] .toy:not(.restricted)::after { content:'免费玩 · 无需登录'; color:var(--warm); font-size:13px }
+.flavors > :only-child { grid-column:1/-1; width:60%; justify-self:center }
+.flavors small { display:block; margin-top:6px; color:var(--sub) }
+.flavors { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; margin:18px 0 }
+.flavors > * { border-radius:18px; padding:12px 4px; background:radial-gradient(ellipse at top,#674027,#361f14); border:1px solid var(--edge); color:var(--cream); font-size:15px; overflow-wrap:anywhere }
+.flavors img { display:block; width:90%; aspect-ratio:1; object-fit:contain; margin:0 auto 10px }
+.flavors a::after { display:block; content:'捏一捏 ›'; font-size:14px; margin-top:6px }
+
+.restricted { position:relative }
+.restricted small { position:absolute; top:10px; left:10px; font-size:11px; border-radius:7px; padding:3px 7px; color:#ffe9ba; background:#321a0db3 }
+[data-api] .cover:has(img+img) { width:min(68%,30vw,165px) }
+[data-api] .toy { justify-content:flex-end }
+.shop-tabs { display:flex; align-items:center; gap:18px }
+.shop-tabs a { display:flex; align-items:center; min-height:48px; font-size:17px; text-decoration:none; color:var(--sub); position:relative }
+.shop-tabs [aria-current=true] { font-size:21px; font-weight:650; color:#ffe5b8 }
+.shop-tabs [aria-current=true]::after { content:''; position:absolute; bottom:0; left:0; width:100%; height:3px; border-radius:10px; background:linear-gradient(90deg,#ed853b,#ffde8f) }
+[data-api] .heading { margin-top:14px; justify-content:space-between }
+[data-api] .filters button { min-width:52px }
+[data-api] .my-account { font-size:14px; gap:4px }
+.home .luck { display:block; padding:0; margin-top:20px }
+.purse { display:grid; grid-template-columns:1fr 1fr; text-align:center; border:1px solid #ffdc8f44; border-radius:22px; padding:24px 0;
+  background:radial-gradient(ellipse at 0 0,#b7652c80,transparent 80%),linear-gradient(115deg,#682b19,#392416); color:#ffe1a7 }
+.purse div+div { border-left:1px solid #ffe2b342 }
+.purse strong { display:flex; justify-content:center; align-items:center; gap:10px; margin-top:6px; font-size:26px; font-variant-numeric:tabular-nums }
+.purse i { width:24px; height:21px; transform:rotate(-32deg); border-radius:60% 48% 57% 52%; box-shadow:0 4px 9px #31160066,inset 0 -3px #ae5e1b; background:radial-gradient(ellipse at 38% 20%,#fffacd 5%,#ffd150 34%,#e98112 74%,#ffd574) }
+.luck .sign { width:100%; margin:12px 0; color:var(--warm); font-size:14px; background:#ffddaa0a }
+.empty-luck { text-align:center; margin:12vh 0; line-height:2.2 }
+.luck p,.luck details { font-size:14px; color:var(--sub) }
+.empty-luck a { display:inline-block; margin-top:16px; color:var(--warm); text-decoration:none; padding:8px 22px; border:1px solid var(--edge); border-radius:30px }
+.luck-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; margin-top:16px }
+.luck-grid > * { padding:14px 4px; text-decoration:none; display:flex; flex-direction:column; gap:6px; align-items:center; border:1px solid var(--edge); border-radius:20px; background:radial-gradient(ellipse at top,#654229,#271c15); color:var(--cream); overflow-wrap:anywhere }
+.luck-grid img { width:min(80%,155px); aspect-ratio:1; object-fit:contain }
+.luck-grid small { color:var(--warm) }
+.luck-grid button:disabled { opacity:1; cursor:default }
+.luck details { padding:16px 0; line-height:1.8 }
+.luck summary { cursor:pointer; padding:10px 0; color:var(--warm) }
+@media(max-width:359px) { [data-api] .filters { width:100% } }
+.luck-progress { padding:17px 8px 3px; color:var(--warm); font-size:14px; text-align:center }
+.luck-progress strong { font-weight:550; color:#ffe5b8 }
+.luck-progress div { display:flex; gap:4px; margin:10px auto 7px; max-width:360px }
+.luck-progress i { flex:1; height:5px; border-radius:4px; background:#ffde9a24 }
+.luck-progress .lit { background:linear-gradient(90deg,#e99c4c,#ffd783) }
+.luck-progress small { color:var(--sub); font-size:12px }
+.luck details p+p { margin-top:8px }
+
+/* Four fruit cards share one row on wide, low screens. */
+@media (orientation:landscape) {
+  body:not([data-api]) .results section:has(> .toy:nth-of-type(4):last-child) {
+    grid-template-columns:repeat(4,minmax(0,1fr));
+  }
 }

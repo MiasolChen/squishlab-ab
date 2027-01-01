@@ -10,7 +10,7 @@ async function accountRequest(path, payload) {
   return data
 }
 
-function mountAccount(updateShelf) {
+function mountAccount(updateShelf, requestedToy) {
   const {icon} = LabUI
   const button = document.createElement('button')
   button.className = 'my-account'
@@ -59,7 +59,9 @@ function mountAccount(updateShelf) {
         sessions?.postMessage('refresh')
         if (mode === 'reset') return login('密码已更新，请重新登录')
         await refresh()
-        if (dialog.open) profile(result.added)
+        refreshLuck()
+        if (dialog.open && location.hash==='#luck') dialog.close()
+        else if (dialog.open) profile(result.added)
       } catch (e) { error.textContent = e.message }
       finally { submit.disabled = false }
     }
@@ -79,19 +81,62 @@ function mountAccount(updateShelf) {
   function login(note='') {
     form('登录账号','<p>'+note+'</p>'+account+password(false),'登录','login',
       (state.toys.length ? '<button data-action="new">首次兑换捏捏</button>' : '')+
+      '<button data-action="register">免费注册</button>'+
       '<button data-action="forgot">忘记密码？</button>')
     action('new',redeem)
+    action('register',()=>{
+      form('免费注册',account+password(true),'注册并登录','register','<button data-action="login">返回登录</button>')
+      action('login',()=>login())
+    })
     action('forgot',() => {
       form('重置密码','<p>联系小红书店铺客服核实购买记录，获取一次性凭证。</p><label>重置凭证<input required name="token" autocomplete="off"></label>'+password(true),
         '更新密码','reset','<button data-action="login">返回登录</button>')
       action('login',()=>login())
     })
   }
+  function canPlay(toy,id) {
+    return state.owned.includes(toy.id) && (!toy.baseOnly || id===toy.id)
+  }
+  function choose(toy) {
+    const skins = toy.category==='SPECIAL'
+    const owned = state.owned.includes(toy.id)
+    const complete = owned && !toy.baseOnly
+    const unlock = skins ? '兑换解锁作品' : '兑换解锁整套'
+    const title = skins ? '选择外观' : '选择口味'
+    render(complete ? title : toy.name,
+      '<p class="flavor-note"></p><div class="flavors"></div>'+
+      (complete ? '' : '<button class="primary" data-action="unlock">'+unlock+'</button>'))
+    const note = complete ? toy.name+' · '+(skins?'所有外观均可使用':'任选一款捏一捏')
+      : toy.baseOnly ? '旧版权益可玩原有单款。兑换整套后可玩本系列全部口味。'
+      : skins ? '一次兑换，含原版与本作品后续附赠外观。'
+      : '一次兑换，含本系列全部口味及后续新增常规口味。'
+    dialog.querySelector('.flavor-note').textContent = note
+    for (const flavor of toy.flavors) {
+      const playable = canPlay(toy,flavor.id)
+      const row = document.createElement(playable ? 'a' : 'div')
+      if (playable) row.href = '/api/play/'+encodeURIComponent(flavor.id)+'/'
+      const image = document.createElement('img')
+      image.src = '/api/cover/'+encodeURIComponent(flavor.id)
+      image.alt = ''
+      row.append(image,flavor.name)
+      if (owned && !playable) {
+        const locked = document.createElement('small')
+        locked.textContent = '整套解锁'
+        row.append(locked)
+      }
+      dialog.querySelector('.flavors').append(row)
+    }
+    action('unlock',redeem)
+  }
   function profile(added) {
     if (!state.user) return login()
     render('我的捏捏','<p class="identity"></p><div class="owned"></div><button data-action="logout">退出登录</button>')
-    dialog.querySelector('.identity').textContent = (added ? '成功解锁 '+added+' 款 · ' : '')+state.user.loginName
-    if (state.toys.length) {
+    if (state.user.unlimited) {
+      dialog.querySelector('.identity').insertAdjacentHTML('afterend',
+        '<p class="pass">永久畅玩已开通<br>含当前和未来的标准款、特殊款、常规口味及附赠外观。好运藏品需单独收集。</p>')
+    }
+    dialog.querySelector('.identity').textContent = (added === 'unlimited' ? '兑换成功 · ' : added ? '成功解锁 '+added+' 款 · ' : '')+state.user.loginName
+    if (state.toys.length && !state.user.unlimited) {
       dialog.querySelector('.owned').insertAdjacentHTML('afterend','<button data-action="redeem">兑换新捏捏</button>')
       action('redeem',redeem)
     }
@@ -100,9 +145,14 @@ function mountAccount(updateShelf) {
     for (const toy of toys) {
       const link = document.createElement('a')
       link.href = toy.free ? freeToyHref(toy.id) : '/api/play/'+encodeURIComponent(toy.id)+'/'
+      if (toy.flavors?.length > 1) {
+        link.href = '#flavors'
+        link.onclick = event => { event.preventDefault(); choose(toy) }
+      }
       link.textContent = toy.name
       const tag = document.createElement('small')
-      tag.textContent = toy.free ? '免费玩 ›' : '已拥有 ›'
+      tag.textContent = toy.free ? '免费玩 ›' : toy.baseOnly ? '旧版单款 ›'
+        : toy.flavors?.length>1 ? (toy.category==='SPECIAL'?'选外观 ›':'选口味 ›') : '已拥有 ›'
       link.append(tag)
       dialog.querySelector('.owned').append(link)
     }
@@ -118,14 +168,21 @@ function mountAccount(updateShelf) {
     if (id !== revision) return
     state = latest
     updateShelf(state.toys.map(toy=>({...toy,status:'released',playable:true,
-      owned:state.owned.includes(toy.id),unlock:redeem})))
+      owned:state.owned.includes(toy.id),unlock:redeem,choose:()=>choose(toy)})))
   }
-  refresh().catch(()=>updateShelf([]))
+  refresh().then(()=>{
+    const item = state.toys.find(toy=>toy.id===requestedToy || toy.flavors?.some(f=>f.id===requestedToy))
+    if (!item) return
+    if (canPlay(item,requestedToy)) location.replace('/api/play/'+encodeURIComponent(requestedToy)+'/')
+    else if (item.flavors?.length) choose(item)
+    else redeem()
+  }).catch(()=>updateShelf([]))
   button.onclick = async () => {
     button.disabled = true
     try { await refresh(); profile() }
     catch { render('暂时无法连接账号',free) }
     finally { button.disabled = false }
   }
+  const refreshLuck = mountLuck({login:()=>button.click(),render,dialog})
   window.addEventListener('pageshow',e=>{ if(e.persisted) location.reload() })
 }

@@ -13,4 +13,5 @@
 .try-free { display:block; border-top:1px solid var(--edge); margin:12px 0 0; padding:15px 0 6px }
 .owned a { display:flex; align-items:center; justify-content:space-between; min-height:60px;
   border:1px solid var(--edge); padding:10px 16px; font-size:16px; margin:16px 0; border-radius:17px; color:var(--cream) }
+.account .pass { margin:12px 0; padding:14px; background:#eab15e15; border:1px solid var(--edge); border-radius:14px; color:var(--warm) }
 .owned small { color:var(--warm); white-space:nowrap }

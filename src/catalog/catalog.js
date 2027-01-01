@@ -41,11 +41,12 @@ const catalogue = [
     ],
     "assets": {
       "player": "egg",
+      "outputRate": 48000,
       "scripts": [
         "materials.js",
         "assets/foley.js",
         "assets/egg-foley.js",
-        "src/toys/egg/engine-6814aad030d4b449.js"
+        "src/toys/egg/engine-4b0342af8b86f1ec.js"
       ],
       "embedded": [
         "materials.js",
@@ -55,7 +56,7 @@ const catalogue = [
       "loading": "正在加载材质和原声…",
       "pack": "assets/player-c52f9f19a89b169b.js",
       "webScripts": [
-        "src/toys/egg/engine-3c947b6bc7a8299d.js"
+        "src/toys/egg/engine-9e5894e4112e6308.js"
       ],
       "webImages": [
         "assets/46e55a545467480c.webp",
@@ -108,12 +109,12 @@ const catalogue = [
       "player": "mandarin",
       "embedded": [],
       "scripts": [
-        "src/toys/mandarin/engine-c03c89e4c4577653.js"
+        "src/toys/mandarin/engine-061cc1ec59794d9f.js"
       ],
       "loading": "正在准备糖霜橘子和声音…",
-      "pack": "assets/player-90eea619bc2649ee.js",
+      "pack": "assets/player-fb3d87fa80f3ba99.js",
       "webScripts": [
-        "src/toys/mandarin/engine-4f863859802ff21e.js"
+        "src/toys/mandarin/engine-bae3d888900bc47a.js"
       ],
       "webImages": [
         "assets/46e55a545467480c.webp",
@@ -163,6 +164,7 @@ const catalogue = [
     ],
     "assets": {
       "player": "sweet-potato",
+      "outputRate": 48000,
       "embedded": [
         "materials.js",
         "assets/caramel-foley.js"
@@ -170,12 +172,12 @@ const catalogue = [
       "scripts": [
         "materials.js",
         "assets/caramel-foley.js",
-        "src/toys/sweet-potato/engine-d28b3b959a937a3a.js"
+        "src/toys/sweet-potato/engine-a1a4530ceaeedf96.js"
       ],
       "loading": "正在准备红薯和声音…",
-      "pack": "assets/player-aa36e56c8d675ac4.js",
+      "pack": "assets/player-193b1ac6d789c06f.js",
       "webScripts": [
-        "src/toys/sweet-potato/engine-dabf55267364a398.js"
+        "src/toys/sweet-potato/engine-bc0138311256975f.js"
       ],
       "webImages": [
         "assets/46e55a545467480c.webp",
@@ -231,17 +233,18 @@ const catalogue = [
     ],
     "assets": {
       "player": "kiwi",
+      "outputRate": 48000,
       "embedded": [
         "materials.js"
       ],
       "scripts": [
         "materials.js",
-        "src/toys/kiwi/engine-14a95fbb490772d3.js"
+        "src/toys/kiwi/engine-37c928c9032a825e.js"
       ],
       "loading": "正在准备猕猴桃和声音…",
       "pack": "assets/player-6bbae00f857cd549.js",
       "webScripts": [
-        "src/toys/kiwi/engine-fc70ae800d78a7ee.js"
+        "src/toys/kiwi/engine-ff730702502bb22c.js"
       ],
       "webImages": [
         "assets/46e55a545467480c.webp",
@@ -296,12 +299,12 @@ const catalogue = [
       "player": "basque",
       "embedded": [],
       "scripts": [
-        "src/toys/basque/engine-fed8f60910e4ed91.js"
+        "src/toys/basque/engine-061d06799fb3b993.js"
       ],
       "loading": "正在准备巴斯克和陶盘…",
-      "pack": "assets/player-c54562350063dc1c.js",
+      "pack": "assets/player-bac7abd0b4ab8c5d.js",
       "webScripts": [
-        "src/toys/basque/engine-5e3ef3d786213c97.js"
+        "src/toys/basque/engine-cb239b1befc67bc2.js"
       ],
       "webImages": []
     },
@@ -351,17 +354,80 @@ const catalogue = [
       "player": "watermelon",
       "embedded": [],
       "scripts": [
-        "src/toys/watermelon/engine-00ce586669c34d51.js"
+        "src/toys/watermelon/engine-0a417c0280c47151.js"
       ],
       "loading": "正在准备西瓜和声音…",
       "pack": "assets/player-70ce3b6c6253744a.js",
       "webScripts": [
-        "src/toys/watermelon/engine-fa1e69196032ffd7.js"
+        "src/toys/watermelon/engine-8567651b55aadc1b.js"
       ],
       "webImages": [
         "assets/806630ce3d15ea77.webp",
         "assets/b855ac21488d607a.webp",
         "assets/2f2e5cc07c77258c.webp"
+      ]
+    },
+    "mixPreset": {}
+  },
+  {
+    "id": "frosted-strawberry",
+    "name": "冰糖草莓",
+    "number": "07",
+    "productId": null,
+    "entitlementId": null,
+    "standard": true,
+    "free": true,
+    "status": "released",
+    "playable": true,
+    "categoryId": "crispy",
+    "seriesId": "fruit",
+    "seriesName": "水果系列",
+    "feelId": "molten",
+    "feelName": "流心",
+    "resetLabel": "换一串",
+    "soundCredit": "糖壳录音《eating Rock candy Navat 2》由 bogenseeberg 提供，取自 Freesound 638424，按 CC BY 4.0 剪辑、调速和混音。",
+    "cover": "assets/frosted-strawberry-cover.webp",
+    "texture": "脆皮",
+    "feel": "冰糖脆裂 · 草莓果浆",
+    "guide": [
+      [
+        "touch",
+        "轻点裂糖壳",
+        "隔着淀粉纸也能捏。轻点一下，再点裂口或按住，挤出草莓瓤。"
+      ],
+      [
+        "openBag",
+        "撕开淀粉纸",
+        "沿纸面拖动，或点拆袋捏。已经捏开的果肉会保留。"
+      ],
+      [
+        "drag",
+        "揉细果瓤",
+        "把果肉向四周推开，来回揉，让细纤维融进汁水。"
+      ],
+      [
+        "crack",
+        "捏断木签",
+        "推开果肉，捏断露出的木签，再把木屑揉进果浆。"
+      ]
+    ],
+    "assets": {
+      "player": "frosted-strawberry",
+      "embedded": [
+        "assets/frosted-strawberry-foley.js"
+      ],
+      "scripts": [
+        "assets/frosted-strawberry-foley.js",
+        "src/toys/frosted-strawberry/engine-fdbc8297936ad2d6.js"
+      ],
+      "loading": "正在准备冰糖草莓和声音…",
+      "pack": "assets/player-95bad4939f7999d2.js",
+      "webScripts": [
+        "src/toys/frosted-strawberry/engine-0d2ea68227724c38.js"
+      ],
+      "webImages": [
+        "assets/8c559496fbb9e53d.png",
+        "assets/07c734f31a5859ec.png"
       ]
     },
     "mixPreset": {}

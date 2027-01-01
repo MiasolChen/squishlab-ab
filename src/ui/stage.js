@@ -1,4 +1,6 @@
 window.LabUI = (() => {
+  // Use the entry page's versioned mark, including embedded SVGs in offline previews.
+  const mark = document.querySelector('link[rel="icon"]')?.href || 'assets/mark.svg'
   const icons = {
     sound: '<path d="M3 9h4l5-5v16l-5-5H3Z"/><path id="waves" d="M16 9q3 3 0 6m3-9q6 6 0 12"/>',
     reset: '<path d="M4 10a8.2 8.2 0 1 1 1 7M4 4v6h6"/>',
@@ -19,20 +21,22 @@ window.LabUI = (() => {
   const byId = id => document.getElementById(id)
 
   function instructions(item) {
-    const steps = item.guide || [['touch','按住捏捏','跟随画面下方的提示继续操作。']]
+    const steps = item.guide || [['touch','按住捏捏','按住后拖动手指，揉捏不同位置。']]
     return steps.map(([symbol,title,text]) =>
       `<li>${icon(symbol)}<div><strong>${title}</strong><p>${text}</p></div></li>`).join('')
   }
 
   function mountStage({current, onGuide, showHome}) {
     const plate = current.packaging === 'plate'
-    document.title = `${current.name} · SquishLab`
+    const resetLabel = current.resetLabel || (plate ? '换一块' : '换一袋')
+    document.title = `${current.name} · 财神捏金铺`
     document.body.dataset.style = current.id
     document.body.insertAdjacentHTML('afterbegin', `
       <header class="bar">
         ${showHome
-          ? `<a class="back-home" href="${location.protocol === 'file:' ? 'index.html' : './'}">${icon('arrow')}捏捏馆</a>`
-          : '<div class="brand"><img src="assets/mark.svg" alt=""><img class="wordmark" src="assets/wordmark.svg" alt="SquishLab"></div>'}
+          ? `<a class="back-home" href="${document.body.hasAttribute('data-private') ? '/' : location.protocol === 'file:' ? 'index.html' : './'}">${icon('arrow')}捏捏铺</a>`
+          : `<div class="brand"><img src="${mark}" alt=""><img class="wordmark" src="assets/wordmark.svg" alt="SquishLab"></div>`}
+        <button id="audio-pending" hidden>轻点预热声音</button>
         <div class="tools">
           <button class="round" id="help" aria-label="玩法说明" aria-haspopup="dialog" title="玩法说明">${icon('help')}</button>
           <button class="round" id="sound" disabled aria-label="静音">${icon('sound')}</button>
@@ -41,11 +45,11 @@ window.LabUI = (() => {
       <main>
         <div class="title"><h1>${current.name}</h1></div>
         <div class="stage">
+          <span id="tip" hidden></span>
           <canvas tabindex="0" aria-label="按住揉捏${current.name}，也可按住空格键" aria-describedby="tip"></canvas>
           <div id="loading" role="status">
-            <img src="assets/mark.svg" alt="" width="70" height="66">
+            <img src="${mark}" alt="" width="70" height="66">
             <p id="phase">加载中…</p>
-            <button id="learn" aria-haspopup="dialog">玩法说明 ${icon('arrow')}</button>
           </div>
           <div id="failure" hidden role="alert">
             <strong>加载失败</strong><p id="error"></p>
@@ -53,11 +57,10 @@ window.LabUI = (() => {
           </div>
         </div>
         <footer>
-          <div class="hint">${icon('touch')}<span id="tip" aria-live="polite"></span></div>
           ${current.assets?.pack ? '<button id="retry-sound" hidden>重试加载音效</button>' : ''}
           <nav aria-label="捏捏操作">
             <button id="unwrap" disabled aria-pressed="false">${plate ? icon('plate')+'撤盘捏' : icon('openBag')+'拆袋捏'}</button>
-            <button id="reset" disabled>${icon('reset')}${plate?'换一块':'换一袋'}</button>
+            <button id="reset" disabled>${icon('reset')}${resetLabel}</button>
           </nav>
         </footer>
       </main>
@@ -68,8 +71,9 @@ window.LabUI = (() => {
         </div>
         <div class="instructions">
           <div id="bag-guide">${plate ? icon('plate')+'<div><strong>撤盘与装盘</strong><p>切换保留形变，换一块重玩。</p>' :
-            icon('openBag')+'<div><strong>拆装袋</strong><p>拆装保留进度，换袋重玩。</p>'}</div></div>
+            icon('openBag')+'<div><strong>拆装袋</strong><p>拆装保留进度，'+(current.resetLabel || '换袋')+'重玩。</p>'}</div></div>
           <ol>${instructions(current)}</ol>
+          ${current.soundCredit ? `<p>${current.soundCredit}</p>` : ''}
         </div>
       </dialog>
     `)
@@ -83,7 +87,7 @@ window.LabUI = (() => {
     const sound = byId('sound'), reset = byId('reset'), unwrap = byId('unwrap')
 
     const guide = byId('guide')
-    byId('help').onclick = byId('learn').onclick = () => {
+    byId('help').onclick = () => {
       onGuide()
       guide.showModal()
       guide.querySelector('.instructions').scrollTop = 0
@@ -100,8 +104,41 @@ window.LabUI = (() => {
           e.clientX < rect.left || e.clientX > rect.right) guide.close()
     })
 
-    return {canvas, sound, reset, unwrap}
+    function bindSkins(player) {
+      if (!player.skins?.length) return
+      const title = document.querySelector('.title')
+      const group = document.createElement('div')
+      group.className = 'skins'
+      group.setAttribute('role', 'group')
+      group.setAttribute('aria-label', '切换皮肤')
+      const initial = new URLSearchParams(location.search).get('skin')
+      function choose(skin) {
+        player.setSkin(skin.id)
+        title.querySelector('h1').textContent = skin.name
+        byId('guide-title').textContent = skin.name + '玩法'
+        byId('guide').querySelector('ol').innerHTML = instructions(skin.guide ? skin : current)
+        canvas.setAttribute('aria-label', `按住揉捏${skin.name}，也可按住空格键`)
+        document.title = `${skin.name} · 财神捏金铺`
+        for (const button of group.children)
+          button.setAttribute('aria-pressed', String(button.id === 'skin-' + skin.id))
+      }
+      for (const skin of player.skins) {
+        const button = document.createElement('button')
+        button.id = 'skin-' + skin.id
+        button.textContent = skin.label
+        button.onclick = () => {
+          if (button.getAttribute('aria-pressed') === 'true') return
+          player.cancel()
+          choose(skin)
+        }
+        group.append(button)
+      }
+      title.append(group)
+      choose(player.skins.find(s => s.id === initial) || player.skins[0])
+      player.resize()
+    }
+    return {canvas, sound, reset, unwrap, bindSkins}
   }
 
-  return {byId, icon, mountStage}
+  return {byId, icon, mark, mountStage}
 })()

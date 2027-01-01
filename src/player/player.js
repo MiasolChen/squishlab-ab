@@ -1,4 +1,4 @@
-// A document owns one toy. Changing styles still navigates to a fresh page.
+// A document owns at most one toy, even when it starts at the shelf.
 // Classic scripts keep the source and the exported site usable over file:.
 const LabPlayer = (() => {
   const factories = new Map()
@@ -9,7 +9,10 @@ const LabPlayer = (() => {
 
   // Some WebViews only grant activation on release. Never block a gesture
   // on a pending resume promise, or replay the contact on retry.
+  // Each page has one toy. Reuse its activated output for short interface cues.
+  let activeContext
   function resumeAudio(context) {
+    if (context && context.state !== 'closed') activeContext = context
     if (!context || context.state === 'closed' || context.state === 'running') return
     try {
       return Promise.resolve(context.resume()).then(
@@ -17,10 +20,7 @@ const LabPlayer = (() => {
     } catch { return false }
   }
 
-  // The first context in a browser process opens the output device, which
-  // takes 120-150 ms in Chrome. A later context needs about 15 ms. Pay this
-  // once on the tap that chooses a toy, never on mount, so the first squeeze
-  // does not wait. Closing it at once keeps autoplay and mute semantics.
+  // Standalone previews may have no loading stage to prime the real output.
   let warmed = false
   function warmAudio() {
     const Audio = typeof window !== 'undefined' && (window.AudioContext || window.webkitAudioContext)
@@ -31,14 +31,19 @@ const LabPlayer = (() => {
 
   // Only adjust the backing store. Keep CSS geometry, hit tests and
   // simulation clocks independent of frame pressure.
-  function renderBudget(enabled = navigator.maxTouchPoints > 0 && devicePixelRatio >= 2, startSmall = false) {
+  function renderBudget(enabled = navigator.maxTouchPoints > 0 && devicePixelRatio >= 2) {
     const scales = [1, .8, .64]
-    let level = enabled && startSmall ? scales.length - 1 : 0, slow = 0, fast = 0
+    let level = 0, slow = 0, fast = 0
     return {
       get scale() { return scales[level] },
       // Apply the cap before the adaptive scale so each step reduces pixels.
       density(dpr, ceiling = Infinity) {
         return scales[level] * Math.min(dpr, enabled ? 2 : Infinity, ceiling)
+      },
+      rest() {
+        const changed = level !== 0
+        level = slow = fast = 0
+        return changed
       },
       sample(ms) {
         if (!enabled || ms < 4 || ms > 750) return false
@@ -79,22 +84,26 @@ const LabPlayer = (() => {
    * Cancel keeps progress, reset starts fresh in the current mode, dispose ends the session.
    * warmAudio: false when the toy already owns a context from mount.
    */
-  function connect(toy, {canvas, initialMute = false, onContacts = () => {}}) {
+  function connect(toy, {canvas, initialMute = false, onContacts = () => {}, audioContext, onAudioPending}) {
     const events = new AbortController()
-    const listen = (target, name, fn) => target.addEventListener(name, fn, {signal: events.signal})
+    const listen = (target, name, fn, options) => target.addEventListener(name, fn, {...options,signal: events.signal})
     const active = new Set()
     const position = toy.position || (event => {
       const rect = canvas.getBoundingClientRect()
       return {x:(event.clientX - rect.left) / rect.width, y:(event.clientY - rect.top) / rect.height}
     })
-    const start = (id, {x, y}) => {
-      if (active.has(id) || !toy.down(id, x, y)) return
+    // Keep the three-argument input contract for toys without force sensing.
+    const pressure = e => toy.supportsPressure && e && e.pointerType !== 'mouse' && e.pressure > 0
+      ? [Math.min(1, e.pressure)] : []
+    const start = (id, {x, y}, e) => {
+      if (active.has(id) || !toy.down(id, x, y, ...pressure(e))) return
       active.add(id)
       onContacts(active.size)
     }
-    const end = id => {
+    const end = (id, interrupted = false) => {
       if (!active.delete(id)) return
-      toy.up(id)
+      if (interrupted) toy.up(id, true)
+      else toy.up(id)
       onContacts(active.size)
     }
     function clear() {
@@ -111,34 +120,77 @@ const LabPlayer = (() => {
       clear()
       toy.cancel()
     }
+    let cue
+    function stopCue() {
+      cue?.disconnect()
+      cue = null
+    }
+    function playCue(notes) {
+      const ctx = activeContext
+      if (quiet || events.signal.aborted || !ctx || ctx.state !== 'running' || document.hidden) return
+      stopCue()
+      cue = ctx.createGain()
+      cue.connect(ctx.destination)
+      const now = ctx.currentTime
+      for (const [hz, delay, level, length] of notes) {
+        const start = now + delay
+        const tone = ctx.createOscillator()
+        const envelope = ctx.createGain()
+        tone.frequency.value = hz
+        envelope.gain.setValueAtTime(0,start)
+        envelope.gain.linearRampToValueAtTime(level,start+.006)
+        envelope.gain.exponentialRampToValueAtTime(.00001,start+length)
+        tone.connect(envelope).connect(cue)
+        tone.start(start)
+        tone.stop(start+length)
+      }
+    }
+    listen(window,'pagehide',stopCue)
+    listen(document,'visibilitychange',()=>{ if(document.hidden) stopCue() })
     function reset() {
       if (events.signal.aborted) return
+      stopCue()
       clear()
       toy.reset()
     }
     function dispose() {
       if (events.signal.aborted) return
       events.abort()
+      stopCue()
       clear()
       toy.dispose()
     }
 
     let quiet = initialMute
+    const updateOutput = () => onAudioPending?.(!quiet && audioContext.state !== 'running')
+    if (audioContext) {
+      listen(audioContext, 'statechange', updateOutput)
+      updateOutput()
+    }
     const retryAudio = () => {
       if (!quiet && !document.hidden) toy.resumeAudio?.()
     }
     function setMuted(value) {
       quiet = value
+      if (audioContext) updateOutput()
+      if (quiet) stopCue()
       toy.setMuted(value)
-      if (!value) retryAudio()
+      if (!value) {
+        toy.prepareAudio?.()
+        retryAudio()
+      }
     }
-    // Resume an existing context only. Mounting a page must not open a device.
+    // Background events only resume an existing device.
     if (toy.resumeAudio) {
+      // Try before hit testing or rendering. On touch devices pointerdown
+      // and the native touch event can have different activation rules.
+      for (const name of ['pointerdown','touchstart','keydown']) {
+        listen(document, name, retryAudio, {capture:true,passive:true})
+      }
       for (const name of ['pointerup','touchend','click','keyup']) listen(document, name, retryAudio)
       listen(window, 'pageshow', retryAudio)
       listen(document, 'visibilitychange', retryAudio)
-      // A direct link has no home tap. Help, packaging and reset buttons
-      // still warm the device before the first squeeze. The canvas does not.
+      // Standalone previews that defer device creation until a gesture.
       listen(document, 'pointerdown', e => {
         if (toy.warmAudio !== false && !quiet && e.isTrusted &&
             e.target.closest?.('#help,#reset,#unwrap')) warmAudio()
@@ -152,15 +204,15 @@ const LabPlayer = (() => {
     listen(canvas, 'pointerdown', e => {
       if (e.button !== 0) return
       canvas.setPointerCapture(e.pointerId)
-      start(e.pointerId, position(e))
+      start(e.pointerId, position(e), e)
     })
     listen(canvas, 'pointermove', e => {
       if (!active.has(e.pointerId)) return
       const {x, y} = position(e)
-      toy.move(e.pointerId, x, y)
+      toy.move(e.pointerId, x, y, ...pressure(e))
     })
     for (const name of ['pointerup', 'pointercancel', 'lostpointercapture']) {
-      listen(canvas, name, e => end(e.pointerId))
+      listen(canvas, name, e => end(e.pointerId, name !== 'pointerup'))
     }
     listen(canvas, 'keydown', e => {
       if (e.code !== 'Space' || e.repeat) return
@@ -173,32 +225,43 @@ const LabPlayer = (() => {
     listen(window, 'blur', cancel)
     listen(document, 'visibilitychange', () => { if (document.hidden) cancel() })
     listen(window, 'pagehide', e => e.persisted ? cancel() : dispose())
-    return {...toy, setMuted, cancel, reset, dispose}
+    return {...toy, initialMute, setMuted, cancel, reset, dispose, playCue}
   }
 
-  // The three entry points share the buttons, but own their own labels and storage.
-  function bindButtons(player, {initialMute = false, onMute, onReset} = {}) {
+  function bindSound(initialMute, onMute) {
     const sound = document.getElementById('sound')
-    const reset = document.getElementById('reset')
+    const label = sound.querySelector('[data-sound-label]')
     let quiet = initialMute
-    function showMute() {
+    function showMute(value) {
+      quiet = value
       sound.title = quiet ? '已静音，点击打开声音' : '静音'
       sound.setAttribute('aria-label', quiet ? '打开声音' : '静音')
+      if (label) label.textContent = quiet ? '打开声音' : '声音已开'
       document.getElementById('waves').setAttribute('d', quiet ? 'M16 9l5 6m0-6l-5 6' : 'M16 9q3 3 0 6m3-9q6 6 0 12')
     }
-    showMute()
+    showMute(initialMute)
     sound.onclick = () => {
-      quiet = !quiet
-      player.setMuted(quiet)
-      showMute()
-      onMute?.(quiet)
+      const next = !quiet
+      onMute(next)
+      showMute(next)
     }
+    sound.disabled = false
+    return showMute
+  }
+
+  function bindButtons(player, {initialMute = false, onMute, onReset} = {}) {
+    const reset = document.getElementById('reset')
+    const showMute = bindSound(initialMute, quiet => {
+      player.setMuted(quiet)
+      onMute?.(quiet)
+    })
     reset.onclick = () => {
       player.reset()
       player.animateReset?.()
       onReset?.()
     }
-    sound.disabled = reset.disabled = false
+    reset.disabled = false
+    return showMute
   }
 
   function loadScript(src) {
@@ -230,45 +293,137 @@ const LabPlayer = (() => {
     return image.decode().then(() => image)
   }
 
+  // Start the real output in the card click, before the first network await.
+  // A direct link has no click. Accept a tap throughout download and decode.
+  function startOutput({item, onAudioPending}, signal) {
+    const Audio = window.AudioContext || window.webkitAudioContext
+    if (!Audio) return
+    let context
+    try {
+      context = new Audio({latencyHint:'interactive',sampleRate:item.assets.outputRate})
+    } catch { return } // The toy can still try its usual device fallback.
+    const resume = () => { if (!document.hidden) resumeAudio(context) }
+    const update = () => onAudioPending?.(context.state !== 'running')
+    context.addEventListener('statechange', update, {signal})
+    for (const name of ['touchstart','touchend','pointerdown','pointerup','click','keydown']) {
+      document.addEventListener(name, resume, {capture:true,passive:true,signal})
+    }
+    resume()
+    update()
+    return context
+  }
+
+  // A running context can still be opening its output device. Wait for
+  // rendered silence on the actual attack path, without consuming a take.
+  async function primeAudio(toy, {signal, onPhase}, device) {
+    onPhase('正在预热声音…')
+    const output = toy.prepareAudio(device)
+    if (!output) return false
+    const {context, input, sampler} = output
+    const duration = Math.min(.35, Math.max(.05, (context.outputLatency || 0) + (context.baseLatency || 0)))
+    let silent
+    try {
+      silent = context.createConstantSource()
+      silent.offset.value = 0
+    } catch {
+      // Older WebViews can still render a zero-filled PCM buffer.
+      silent = context.createBufferSource()
+      silent.buffer = context.createBuffer(1, Math.ceil(context.sampleRate * duration), context.sampleRate)
+    }
+    silent.connect(input)
+    const rendered = await new Promise(resolve => {
+      const abort = () => finish(false)
+      // Navigation can lose the shelf gesture. Never wait for another tap
+      // here: the toy resumes this same context on the first interaction.
+      const blocked = setTimeout(() => {
+        if (context.state !== 'running') finish(false)
+      }, 350)
+      const timeout = setTimeout(abort, 2000)
+      function finish(ok) {
+        clearTimeout(blocked)
+        clearTimeout(timeout)
+        signal?.removeEventListener('abort', abort)
+        silent.onended = null
+        silent.disconnect()
+        resolve(ok)
+      }
+      signal?.addEventListener('abort', abort, {once:true})
+      silent.onended = () => finish(true)
+      silent.start()
+      silent.stop(context.currentTime + duration)
+      resumeAudio(context)
+    })
+    if (!rendered) return context.state === 'suspended' || context.state === 'interrupted'
+    if (sampler) {
+      onPhase('正在准备音效…')
+      // A failed audio thread must leave the decoded native path usable.
+      const timeout = setTimeout(sampler.dispose, 2000)
+      signal?.addEventListener('abort', sampler.dispose, {once:true})
+      await sampler.ready
+      signal?.removeEventListener('abort', sampler.dispose)
+      clearTimeout(timeout)
+    }
+    return true
+  }
+
   async function load(options) {
     const {item, onPhase, signal} = options
     const {assets} = item
     const staged = assets.pack && /^https?:$/.test(location.protocol) &&
       !new URLSearchParams(location.hash.slice(1)).has('mix')
-    let packs
+    const loading = new AbortController()
+    let packs, device
     try {
+      if (staged && options.preloadAudio && !options.initialMute && navigator.maxTouchPoints) {
+        device = startOutput(options, loading.signal)
+      }
       if (staged) {
-        await loadScript(assets.pack)
-        packs = webSounds
-        signal?.throwIfAborted()
-        signal?.addEventListener('abort', packs.dispose, {once:true})
+        try {
+          await loadScript(assets.pack)
+          packs = webSounds
+          signal?.throwIfAborted()
+          signal?.addEventListener('abort', packs.dispose, {once:true})
+          await packs.preload(pct => onPhase('正在加载声音  ' + pct + '%'))
+          document.body.dataset.audio = 'complete'
+        } catch (error) {
+          packs?.dispose()
+          signal?.throwIfAborted()
+          if (!assets.webScripts) throw error
+          packs = undefined
+          document.body.dataset.audio = 'embedded'
+          onPhase('正在加载内置原声…')
+        }
       } else {
         onPhase(assets.loading || '正在加载原声…')
       }
-      const scripts = staged ? assets.webScripts ?? assets.scripts.filter(name => !assets.embedded.includes(name)) : assets.scripts
-      if (staged) {
+      const scripts = packs ? assets.webScripts ?? assets.scripts.filter(name => !assets.embedded.includes(name)) : assets.scripts
+      if (packs) {
         for (const src of assets.webImages ?? []) images.set(src, decodeImage(src))
       }
       await Promise.all([
         ...images.values(),
-        packs?.first(pct => onPhase('正在准备声音  ' + pct + '%')),
         loadScripts(scripts, signal)
       ])
       signal?.throwIfAborted()
       const create = factories.get(assets.player)
       if (!create) throw new Error('播放器未注册 ' + assets.player)
       onPhase('正在准备画面…')
-      const toy = await create({...options, mix:item.mixPreset, packs})
+      const toy = await create({...options, mix:item.mixPreset, packs, audioContext:device})
       images.clear()
       try {
         signal?.throwIfAborted()
         // Non-molten toys only use mono pools and have no layer bank.
         if (packs && !packs.hasLayers) {
           const dispose = toy.dispose
-          const frame = requestAnimationFrame(()=>packs.background({},document.getElementById('retry-sound')))
-          toy.dispose = () => {cancelAnimationFrame(frame);packs.dispose();dispose()}
+          toy.dispose = () => {packs.dispose();dispose()}
         }
-        return connect(toy, options)
+        let {initialMute} = options
+        if (options.preloadAudio && toy.prepareAudio) {
+          toy.warmAudio = false
+          if (!initialMute) initialMute = !await primeAudio(toy, options, device)
+          signal?.throwIfAborted()
+        }
+        return connect(toy, {...options, initialMute, audioContext:device})
       } catch (error) {
         toy.dispose()
         throw error
@@ -276,9 +431,12 @@ const LabPlayer = (() => {
     } catch (error) {
       images.clear()
       packs?.dispose()
+      if (device && device.state !== 'closed') device.close().catch(() => {})
       throw error
+    } finally {
+      loading.abort()
     }
   }
-  return {decodeImage, renderBudget, resumeAudio, warmAudio, register, createModes, connect, bindButtons, load}
+  return {decodeImage, renderBudget, resumeAudio, warmAudio, register, createModes, connect, bindSound, bindButtons, load}
 })()
 if (typeof module !== 'undefined') module.exports = LabPlayer

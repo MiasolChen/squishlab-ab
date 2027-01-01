@@ -1,11 +1,12 @@
 // Keep labels and ordering from the public catalogue. No engine or asset loads here.
-function browseCatalogue(items) {
+function browseCatalogue(items, shop = false) {
   const available = items.filter(item => item.status === 'released' && item.playable)
   const feels = new Map(available.map(item => [item.feelId, item.feelName]))
   const series = new Map()
   for (const item of available) {
-    if (!series.has(item.seriesId)) series.set(item.seriesId, {name:item.seriesName, items:[]})
-    series.get(item.seriesId).items.push(item)
+    const key = shop ? (item.free ? '免费体验' : '精选捏捏') : item.seriesId
+    if (!series.has(key)) series.set(key, {name:shop ? key : item.seriesName, items:[]})
+    series.get(key).items.push(item)
   }
   function groups(feelId = '') {
     return Array.from(series.values(), group => ({
