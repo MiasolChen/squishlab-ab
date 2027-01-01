@@ -74,7 +74,7 @@ const catalogue = [
     "playable": true,
     "cover": "assets/mandarin-cover.webp",
     "texture": "脆皮",
-    "feel": "脆糖爆汁 · 拉开橘络",
+    "feel": "脆糖爆汁 · 点碎糖片",
     "categoryId": "crispy",
     "seriesId": "fruit",
     "seriesName": "水果系列",
@@ -88,13 +88,13 @@ const catalogue = [
       ],
       [
         "crack",
-        "扯开橘络",
-        "捏住果芯两侧，向外拉断橘络。"
+        "再压糖片",
+        "点一下亮晶晶的糖片，再按一下小片，把它压成细屑。"
       ],
       [
         "drag",
         "揉碎果粒",
-        "来回揉压裂口，挤出橘汁。"
+        "再按果粒挤出橘汁，来回揉，把糖屑揉进果泥。"
       ],
       [
         "openBag",
@@ -106,12 +106,12 @@ const catalogue = [
       "player": "mandarin",
       "embedded": [],
       "scripts": [
-        "src/toys/mandarin/engine-c8033302a8c2cd87.js"
+        "src/toys/mandarin/engine-e511016061ee32a5.js"
       ],
       "loading": "正在准备糖霜橘子和声音…",
-      "pack": "assets/player-3d2b3cc50500619f.js",
+      "pack": "assets/player-90eea619bc2649ee.js",
       "webScripts": [
-        "src/toys/mandarin/engine-b43febdf7b9d7500.js"
+        "src/toys/mandarin/engine-5b278df50b97da15.js"
       ],
       "webImages": [
         "assets/46e55a545467480c.webp",
