@@ -106,12 +106,12 @@ const catalogue = [
       "player": "mandarin",
       "embedded": [],
       "scripts": [
-        "src/toys/mandarin/engine-d528b524455e93c8.js"
+        "src/toys/mandarin/engine-c8033302a8c2cd87.js"
       ],
       "loading": "正在准备糖霜橘子和声音…",
       "pack": "assets/player-3d2b3cc50500619f.js",
       "webScripts": [
-        "src/toys/mandarin/engine-5d00a3005148be0e.js"
+        "src/toys/mandarin/engine-b43febdf7b9d7500.js"
       ],
       "webImages": [
         "assets/46e55a545467480c.webp",
