@@ -5,7 +5,7 @@
 <meta name="theme-color" content="#14110f">
 <script>
 if (/^https?:$/.test(location.protocol) && !new URLSearchParams(location.hash.slice(1)).has('mix')) {
-  const resources={"egg":[["fetch","sound-1335bab4236c6b87.bin"],["script","assets/player-c52f9f19a89b169b.js"],["script","src/toys/egg/engine-9e5894e4112e6308.js"],["image","assets/46e55a545467480c.webp"],["image","assets/360c12a96b4834c7.webp"]],"mandarin":[["fetch","sound-f5bf7153fa753e38.bin"],["script","assets/player-fb3d87fa80f3ba99.js"],["script","src/toys/mandarin/engine-bae3d888900bc47a.js"],["image","assets/46e55a545467480c.webp"],["image","assets/fd3167288040ceb6.webp"]],"sweet-potato":[["fetch","sound-0e73bc7ed886dab2.bin"],["script","assets/player-193b1ac6d789c06f.js"],["script","src/toys/sweet-potato/engine-bc0138311256975f.js"],["image","assets/46e55a545467480c.webp"],["image","assets/0387435315380102.webp"]],"kiwi":[["fetch","sound-b3228a2d119e2463.bin"],["script","assets/player-6bbae00f857cd549.js"],["script","src/toys/kiwi/engine-ff730702502bb22c.js"],["image","assets/46e55a545467480c.webp"],["image","assets/7f89ac9f04f49922.webp"],["image","assets/319591a919316790.webp"]],"basque":[["fetch","sound-7dbb916299634f64.bin"],["script","assets/player-bac7abd0b4ab8c5d.js"],["script","src/toys/basque/engine-cb239b1befc67bc2.js"]],"watermelon":[["fetch","sound-c0fb1241e430ac1b.bin"],["script","assets/player-70ce3b6c6253744a.js"],["script","src/toys/watermelon/engine-8567651b55aadc1b.js"],["image","assets/806630ce3d15ea77.webp"],["image","assets/b855ac21488d607a.webp"],["image","assets/2f2e5cc07c77258c.webp"]],"frosted-strawberry":[["fetch","sound-9da93f6efc448dd7.bin"],["script","assets/player-95bad4939f7999d2.js"],["script","src/toys/frosted-strawberry/engine-0d2ea68227724c38.js"],["image","assets/8c559496fbb9e53d.png"],["image","assets/07c734f31a5859ec.png"]]}
+  const resources={"egg":[["fetch","sound-1335bab4236c6b87.bin"],["script","assets/player-c52f9f19a89b169b.js"],["script","src/toys/egg/engine-9e5894e4112e6308.js"],["image","assets/46e55a545467480c.webp"],["image","assets/360c12a96b4834c7.webp"]],"mandarin":[["fetch","sound-f5bf7153fa753e38.bin"],["script","assets/player-fb3d87fa80f3ba99.js"],["script","src/toys/mandarin/engine-bae3d888900bc47a.js"],["image","assets/46e55a545467480c.webp"],["image","assets/fd3167288040ceb6.webp"]],"sweet-potato":[["fetch","sound-0e73bc7ed886dab2.bin"],["script","assets/player-193b1ac6d789c06f.js"],["script","src/toys/sweet-potato/engine-bc0138311256975f.js"],["image","assets/46e55a545467480c.webp"],["image","assets/0387435315380102.webp"]],"kiwi":[["fetch","sound-b3228a2d119e2463.bin"],["script","assets/player-6bbae00f857cd549.js"],["script","src/toys/kiwi/engine-ff730702502bb22c.js"],["image","assets/46e55a545467480c.webp"],["image","assets/7f89ac9f04f49922.webp"],["image","assets/319591a919316790.webp"]],"basque":[["fetch","sound-7dbb916299634f64.bin"],["script","assets/player-bac7abd0b4ab8c5d.js"],["script","src/toys/basque/engine-cb239b1befc67bc2.js"]],"watermelon":[["fetch","sound-c0fb1241e430ac1b.bin"],["script","assets/player-70ce3b6c6253744a.js"],["script","src/toys/watermelon/engine-8567651b55aadc1b.js"],["image","assets/806630ce3d15ea77.webp"],["image","assets/b855ac21488d607a.webp"],["image","assets/2f2e5cc07c77258c.webp"]],"frosted-strawberry":[["fetch","sound-9da93f6efc448dd7.bin"],["script","assets/player-95bad4939f7999d2.js"],["script","src/toys/frosted-strawberry/engine-0d2ea68227724c38.js"],["image","assets/8c559496fbb9e53d.png"],["image","assets/07c734f31a5859ec.png"]],"yuanbao":[["fetch","sound-2db0d8baa9d91725.bin"],["script","assets/player-949bf8d948959797.js"],["script","src/toys/yuanbao/engine-4bf182e840d747ad.js"],["image","assets/c61717d0ad36b2f0.webp"],["image","assets/bae5bb8515be46ed.webp"],["image","assets/5a5b416f084bd843.webp"]]}
   window.preloadToy=id=>{
     for(const [type,url] of (Object.hasOwn(resources,id)?resources[id]:[])){
       const link=document.createElement('link')
@@ -21,13 +21,13 @@ if (/^https?:$/.test(location.protocol) && !new URLSearchParams(location.hash.sl
 </script>
 <title>财神捏金铺</title>
 <link rel="icon" href="assets/mark.svg?v=ingot-1">
-<link rel="stylesheet" href="night/night.css?v=brand-1">
-<link rel="stylesheet" href="night/home.css?v=brand-1">
-<link rel="stylesheet" href="night/account.css?v=brand-1">
+<link rel="stylesheet" href="night/night.css?v=yuanbao-1">
+<link rel="stylesheet" href="night/home.css?v=yuanbao-1">
+<link rel="stylesheet" href="night/account.css?v=yuanbao-1">
 <body data-home>
 <noscript>请开启 JavaScript 体验财神捏金铺。</noscript>
 <button id="startup" hidden onclick="location.reload()">页面未能加载，点击重试</button>
-<script src="assets/boot-6970c4e5675b8eb8.js?v=brand-1" onerror="document.getElementById('startup').hidden=false"></script>
+<script src="assets/boot-79f7699cc96bbd30.js?v=yuanbao-1" onerror="document.getElementById('startup').hidden=false"></script>
 <script>window.bootLab?.('night/night.js')</script>
 </body>
 </html>

@@ -333,16 +333,25 @@ body[data-style=basque] #unwrap svg { display:block }
   }
 }
 
-body:is([data-style=watermelon],[data-style=frosted-strawberry]) { overflow:clip }
-body:is([data-style=watermelon],[data-style=frosted-strawberry]) canvas { position:fixed; inset:0; width:100vw; height:100dvh; transform:none }
-body:is([data-style=watermelon],[data-style=frosted-strawberry]) :is(.bar,.title,nav) { z-index:1; pointer-events:none }
-body:is([data-style=watermelon],[data-style=frosted-strawberry]) :is(.bar button,footer button,.back-home) { pointer-events:auto }
-body:is([data-style=watermelon],[data-style=frosted-strawberry]) .title { text-shadow:0 1px 4px #130900 }
+body:is([data-style=watermelon],[data-style=frosted-strawberry],[data-style=mango],[data-style=yuanbao]) { overflow:clip }
+body:is([data-style=watermelon],[data-style=frosted-strawberry],[data-style=mango],[data-style=yuanbao]) canvas { position:fixed; inset:0; width:100vw; height:100dvh; transform:none }
+body:is([data-style=watermelon],[data-style=frosted-strawberry],[data-style=mango],[data-style=yuanbao]) :is(.bar,.title,nav) { z-index:1; pointer-events:none }
+body:is([data-style=watermelon],[data-style=frosted-strawberry],[data-style=mango],[data-style=yuanbao]) :is(.bar button,footer button,.back-home) { pointer-events:auto }
+body:is([data-style=watermelon],[data-style=frosted-strawberry],[data-style=mango],[data-style=yuanbao]) .title { text-shadow:0 1px 4px #130900 }
 @media (min-height:536px), (orientation:portrait) {
   body:is([data-style=watermelon],[data-style=frosted-strawberry]) .stage {
     width:min(98vw,78dvh,780px);
     height:min(100dvh - var(--top) - var(--bottom) - 213px,134vw,955px)
   }
+}
+
+/* The mango and yuanbao renderer already paints its shadow. Keep its touch plane
+   at the same scale and centre in the pouch and after tearing it open. */
+body:is([data-style=mango],[data-style=yuanbao]) .stage { position:fixed; inset:0; margin:auto; width:min(93vw,64dvh,690px) }
+body:is([data-style=mango],[data-style=yuanbao]) canvas,
+body:is([data-style=mango],[data-style=yuanbao]):has(#unwrap[aria-pressed=true]) canvas { filter:none }
+@media(max-height:535px) and (orientation:landscape) {
+  body:is([data-style=mango],[data-style=yuanbao]) .stage { width:min(86dvh,93vw) }
 }
 
 /* Keep the lighting behind the translucent rice paper and juice. */

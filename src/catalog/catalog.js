@@ -431,5 +431,67 @@ const catalogue = [
       ]
     },
     "mixPreset": {}
+  },
+  {
+    "id": "yuanbao",
+    "name": "脆皮元宝",
+    "number": "09",
+    "productId": null,
+    "entitlementId": null,
+    "standard": true,
+    "free": true,
+    "status": "released",
+    "playable": true,
+    "categoryId": "crispy",
+    "seriesId": "fortune",
+    "seriesName": "招财系列",
+    "feelId": "molten",
+    "feelName": "流心",
+    "cover": "assets/yuanbao-cover.webp",
+    "texture": "脆皮",
+    "feel": "金壳脆裂 · 金泥流心",
+    "resetLabel": "换一锭",
+    "guide": [
+      [
+        "touch",
+        "捏裂金壳",
+        "按住福印上方，等金泥涌出来。松开手，看它沿着元宝慢慢淌下。"
+      ],
+      [
+        "crack",
+        "换个地方捏",
+        "沿着裂纹再按一按，挤出更多流心。"
+      ],
+      [
+        "drag",
+        "揉开金泥",
+        "来回推揉，把金壳碎片和流心揉进细沙泥里。"
+      ],
+      [
+        "openBag",
+        "装袋捏",
+        "装回袋子也能捏。沿着袋口横划，就能把袋子撕开。"
+      ]
+    ],
+    "assets": {
+      "player": "yuanbao",
+      "embedded": [
+        "assets/yuanbao-media.js"
+      ],
+      "scripts": [
+        "assets/yuanbao-media.js",
+        "src/toys/yuanbao/engine-6090ce489b643f55.js"
+      ],
+      "loading": "正在准备元宝和声音…",
+      "pack": "assets/player-949bf8d948959797.js",
+      "webScripts": [
+        "src/toys/yuanbao/engine-4bf182e840d747ad.js"
+      ],
+      "webImages": [
+        "assets/c61717d0ad36b2f0.webp",
+        "assets/bae5bb8515be46ed.webp",
+        "assets/5a5b416f084bd843.webp"
+      ]
+    }
   }
 ]

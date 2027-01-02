@@ -54,6 +54,7 @@ const SquishLab = (() => {
 
     LabPlayer.load({
       item, canvas, initialMute: preferredMute, signal:lifetime.signal,
+      onPouchChange: showMode,
       preloadAudio,
       tip: text => { byId('tip').textContent = text },
       onContacts: count => canvas.dispatchEvent(new CustomEvent('contacts', {detail:count})),
